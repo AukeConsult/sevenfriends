@@ -5,7 +5,8 @@ import { Observable, Subject, filter } from 'rxjs';
 export type LiveChange =
   | { type: 'profile' } // my mood, name, picture, icon ... were saved
   | { type: 'sounds' } // my sound choices were saved
-  | { type: 'feed'; connectionId: string }; // the messages of this friendship changed (written, edited or deleted)
+  | { type: 'feed'; connectionId: string } // the messages of this friendship changed (written, edited or deleted)
+  | { type: 'waiting' }; // something that may wait for me changed (a message, a request, my friend lists): the notification page reads its list again
 
 /**
  * The ONE channel for live changes. `RealtimeService` is the only one that listens to Firestore and emits here;

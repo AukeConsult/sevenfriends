@@ -39,7 +39,17 @@ public partial class MainWindow : Window
     private void OpenPage(string path)
     {
         ShowApp();
-        Web.CoreWebView2?.Navigate(AppUrl + path);
+        GoTo(path);
+    }
+
+    /// <summary>Opens a page of the app: the running web app changes page itself (nothing is loaded again); a page that is not the app yet is loaded.</summary>
+    private async void GoTo(string path)
+    {
+        var web = Web.CoreWebView2;
+        if (web is null) return;
+        var launch = System.Text.Json.JsonSerializer.Serialize(new { url = path, id = "" });
+        var done = await web.ExecuteScriptAsync($"window.sfLaunch ? window.sfLaunch.open({System.Text.Json.JsonSerializer.Serialize(launch)}) : false");
+        if (done != "true") web.Navigate(AppUrl + path);
     }
 
     /// <summary>Something shared with the app (the Windows share dialog) that the web view must open on, as soon as it is ready.</summary>
@@ -296,6 +306,6 @@ public partial class MainWindow : Window
     {
         ShowApp();
         if (Web.CoreWebView2 is null) _shared = content; // the web view is not ready yet: it opens on this as soon as it is
-        else Web.CoreWebView2.Navigate(AppUrl + content.Path);
+        else GoTo(content.Path);
     }
 }
