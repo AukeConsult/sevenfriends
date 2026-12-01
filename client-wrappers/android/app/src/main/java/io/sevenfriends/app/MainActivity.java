@@ -17,18 +17,19 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.getcapacitor.BridgeActivity;
-
-import org.json.JSONObject;
+import com.getcapacitor.WebViewListener;
 
 public class MainActivity extends BridgeActivity {
 
     /**
-     * Android shows the push itself while the app is closed; a tap starts the app with the push's data as extras,
-     * and "url" is the page the push is about (a path such as "/friends/abc", see functions/src/push.ts).
+     * Android shows the push itself while the app is closed; a tap starts the app with the push's data as extras
+     * (id, title, body, url), and "url" is the page the push is about (a path such as "/friends/abc", see functions/src/push.ts).
      */
     private static final String EXTRA_URL = "url";
 
     private NativeNotices nativeNotices;
+    /** a tapped notification: Android shows it at once and the web app goes to it (NoticeScreen.java) */
+    private NoticeScreen noticeScreen;
 
     /** The height of the status bar over the web page, in dp (0 when the page starts below it): the page reads it as SfInsets.topDp() and pads its header. */
     private volatile int topInsetDp = 0;
@@ -58,6 +59,14 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    public void onStop() {
+        // the app is put away: the page loads a new version of itself now, if one waits (app-update.service.ts)
+        final WebView web = getBridge() != null ? getBridge().getWebView() : null;
+        if (web != null) web.evaluateJavascript("window.dispatchEvent(new Event('sf-pause'))", null);
+        super.onStop();
+    }
+
+    @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Channels.ensure(this);
@@ -73,7 +82,26 @@ public class MainActivity extends BridgeActivity {
             getBridge().getWebView().getSettings().setForceDark(WebSettings.FORCE_DARK_OFF);
         }
         if (CHECK_BAR) addCheckBar(); else trackStatusBar();
-        openPageFromIntent(getIntent(), 2500); // cold start: wait for the page to load
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            noticeScreen = new NoticeScreen(this, getBridge().getWebView());
+            getBridge().getWebView().addJavascriptInterface(noticeScreen, NoticeScreen.NAME);
+            getBridge().addWebViewListener(new WebViewListener() {
+                @Override
+                public void onPageStarted(WebView view) {
+                    noticeScreen.pageStarted();
+                }
+
+                @Override
+                public void onPageLoaded(WebView view) {
+                    noticeScreen.pageLoaded();
+                }
+            });
+        }
+        // not when Android builds the activity again, or the app is opened from the list of recent apps: that tap was used
+        Intent intent = getIntent();
+        if (savedInstanceState == null && intent != null && (intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
+            openPageFromIntent(intent, true);
+        }
     }
 
     /** No bar of ours: the page draws under the status bar, so it is told how high the status bar is (it pads its header by that). */
@@ -145,21 +173,20 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        openPageFromIntent(intent, 0);
+        openPageFromIntent(intent, false);
     }
 
-    private void openPageFromIntent(Intent intent, long delayMs) {
-        if (intent == null) return;
+    /** `start`: the app is just starting. The page is then loaded again at once, so that it has window.SfLaunch and asks for what was tapped. */
+    private void openPageFromIntent(Intent intent, boolean start) {
+        if (intent == null || noticeScreen == null) return;
         String url = intent.getStringExtra(EXTRA_URL);
         if (url == null) url = pathOfWebsiteLink(intent.getData()); // a link of the website opened the app (see the intent filter in the manifest)
         if (url == null || !url.startsWith("/") || url.startsWith("//")) return; // only pages of the app itself
         intent.removeExtra(EXTRA_URL);
 
         intent.setData(null); // used once
-        final WebView web = getBridge() != null ? getBridge().getWebView() : null;
-        if (web == null) return;
-        final String js = "window.location.assign(" + JSONObject.quote(url) + ")";
-        web.postDelayed(() -> web.evaluateJavascript(js, null), delayMs);
+        final String site = getBridge().getServerUrl();
+        noticeScreen.tapped(intent, url, start, site != null ? site : getBridge().getLocalUrl());
     }
 
     /**

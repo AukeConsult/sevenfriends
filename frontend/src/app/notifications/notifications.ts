@@ -252,7 +252,7 @@ export class Notifications {
   protected readonly notice = signal<Notice | null>(null);
   private noticeTimer: ReturnType<typeof setTimeout> | undefined;
 
-  /** everything Home shows is here (the one call and this device's key); until then the page shows only its slim top */
+  /** everything Home shows is here (its calls and this device's key); until then the page shows its slim top and what needs me, with room kept for the rest */
   /** resolves when this browser's first look at notifications (can it do them, are they on) is done */
   // `defaultValue`: when the page is left before the look is done, the stream ends without a value; that is not an error (no EmptyError)
   private readonly pushChecked = firstValueFrom(toObservable(this.push.checked).pipe(filter(Boolean)), { defaultValue: false });
@@ -302,7 +302,7 @@ export class Notifications {
   }
 
   /**
-   * The one Home call, then the look at this device's key with the keys the call brought (the reminder "privacy lock is off" needs it): Home shows when both are
+   * The Home calls, then the look at this device's key with the keys the call brought (the reminder "privacy lock is off" needs it): Home shows when both are
    * done. A device that has to make its key first does not hold the page back for more than a moment.
    */
   private async openHome(): Promise<void> {
@@ -311,7 +311,9 @@ export class Notifications {
       await this.notifications.openHome();
       return;
     }
-    await this.notifications.openHome();
+    // read already (at the start of the app, or behind the page of a notification): the page is drawn with it, and the news comes in quietly
+    if (this.notifications.hasHome()) void this.notifications.openHome();
+    else await this.notifications.openHome();
     // what only this device can tell (its key, whether this browser can do notifications) is looked at together, so the "things to check" line does not appear later
     await Promise.race([Promise.all([this.keys.refresh(this.notifications.keys() ?? undefined), this.pushChecked]), new Promise<void>((resolve) => setTimeout(resolve, 1500))]);
     this.notifications.homeReady.set(true);

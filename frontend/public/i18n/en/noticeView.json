@@ -1,0 +1,13 @@
+{
+  "picture": "📷 Picture",
+  "video": "🎬 Video",
+  "voice": "🎤 Voice message",
+  "loading": "Opening…",
+  "gone": "This message is not there any more.",
+  "failed": "Could not load the message.",
+  "home": "Home",
+  "open": "Open",
+  "retry": "Retry",
+  "locked": "🔒 This message was locked for another device.",
+  "signatureBad": "⚠ Could not check who wrote this message. Do not trust it."
+}

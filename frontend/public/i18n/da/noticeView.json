@@ -1,0 +1,13 @@
+{
+  "picture": "📷 Billede",
+  "video": "🎬 Video",
+  "voice": "🎤 Talebesked",
+  "loading": "Åbner…",
+  "gone": "Beskeden findes ikke længere.",
+  "failed": "Beskeden kunne ikke hentes.",
+  "home": "Hjem",
+  "open": "Åbn",
+  "retry": "Prøv igen",
+  "locked": "🔒 Denne besked blev låst til en anden enhed.",
+  "signatureBad": "⚠ Det kunne ikke kontrolleres, hvem der har skrevet denne besked. Stol ikke på den."
+}

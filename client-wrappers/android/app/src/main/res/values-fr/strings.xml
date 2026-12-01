@@ -47,4 +47,9 @@
     <string name="poke_duration_s">%1$d secondes</string>
     <string name="poke_duration_min">%1$d min</string>
     <string name="poke_setting_note">Un poke d\'un ami sonne comme une alarme. On ne peut pas la désactiver; ici vous choisissez combien de temps elle sonne.</string>
+
+    <!-- the screen of a tapped notification (NoticeScreen) -->
+    <string name="notice_open">Ouvrir</string>
+    <string name="notice_home">Accueil</string>
+    <string name="notice_opening">Ouverture…</string>
 </resources>

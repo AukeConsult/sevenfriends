@@ -3,6 +3,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { ActiveCircleService, CIRCLE_CHOICES, circleWords } from '../core/active-circle.service';
 import { AuthService } from '../core/auth.service';
 import { tr } from '../core/i18n';
+import { noticeShown } from '../core/launch';
 
 /**
  * A link can be about another circle than the one the app is in: its address says so (`?incircle=work`). The app never switches by itself for a link:
@@ -61,6 +62,7 @@ export class CircleSwitch {
       this.active.choose(choice.id, clean); // the person tapped a notification about that circle: the app is there and opens the page
       return;
     }
+    noticeShown(); // the question must be seen: Android's notification screen goes
     this.ask.set({ id: choice.id, label: choice.label, app: circleWords(choice.id).app, path: clean });
   }
 

@@ -1,0 +1,13 @@
+{
+  "picture": "📷 Photo",
+  "video": "🎬 Vidéo",
+  "voice": "🎤 Message vocal",
+  "loading": "Ouverture…",
+  "gone": "Ce message n’est plus là.",
+  "failed": "Impossible de charger le message.",
+  "home": "Accueil",
+  "open": "Ouvrir",
+  "retry": "Réessayer",
+  "locked": "🔒 Ce message a été verrouillé pour un autre appareil.",
+  "signatureBad": "⚠ Impossible de vérifier qui a écrit ce message. Ne lui faites pas confiance."
+}

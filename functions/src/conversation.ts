@@ -3,7 +3,7 @@ import { DecodedIdToken } from "firebase-admin/auth";
 import { DocumentReference, FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
 import { asyncHandler } from "./auth";
 import { DEFAULT_CIRCLE_ID, FRIENDS_SUBCOLLECTION } from "./constants";
-import { ChatMessage, Conversation, MediaRef, REACTIONS, ReactionId, MessageDeleteCriteria, MessageEnc, MessageEncMedia, MessageLink, MessageDeleteResult, NewMedia } from "./models";
+import { ChatMessage, Conversation, SingleMessage, MediaRef, REACTIONS, ReactionId, MessageDeleteCriteria, MessageEnc, MessageEncMedia, MessageLink, MessageDeleteResult, NewMedia } from "./models";
 import { circleCol, messageCol, missingIndex, userFields } from "./paths";
 import { nameOf, pokeTtlMinutes, sendPush } from "./push";
 import { isPokePaused } from "./poke-pause";
@@ -87,6 +87,14 @@ export async function connectionOf(req: Request, res: Response): Promise<Connect
   };
 }
 
+/** The fields of a stored message that the app is shown. */
+const SHOWN_FIELDS = ["text", "fromUid", "fromName", "read", "time", "editedAt", "version", "hidden", "inBox", "media", "link", "enc", "likes", "reactions"] as const;
+
+/** My copy of a message as the app shows it. In a group it also says who wrote it. */
+function toChatMessage(id: string, m: FirebaseFirestore.DocumentData, uid: string, group: boolean): ChatMessage {
+  return { id, text: m.text as string, mine: m.fromUid === uid, ...(group ? { fromUid: m.fromUid as string, fromName: (m.fromName as string | undefined) ?? "" } : {}), read: Boolean(m.read), time: iso(m.time), edited: Boolean(m.editedAt), version: Number(m.version ?? 1), hidden: Boolean(m.hidden), inBox: Boolean(m.inBox) || (!m.text && !m.media && !m.link), media: (m.media as MediaRef | undefined) ?? null, link: (m.link as MessageLink | undefined) ?? null, ...reactionsOf(m, uid), ...(m.enc ? { enc: m.enc as MessageEnc } : {}) };
+}
+
 /** The conversation, oldest first (latest 200). */
 conversationRouter.get(
   "/",
@@ -100,21 +108,38 @@ conversationRouter.get(
     const feed = messageCol(uid).where("connectionId", "==", connection.id);
     let docs: FirebaseFirestore.QueryDocumentSnapshot[];
     try {
-      docs = (await feed.orderBy("time", "desc").limit(FEED_LIMIT).select("text", "fromUid", "fromName", "read", "time", "editedAt", "version", "hidden", "inBox", "media", "link", "enc", "likes", "reactions").get()).docs;
+      docs = (await feed.orderBy("time", "desc").limit(FEED_LIMIT).select(...SHOWN_FIELDS).get()).docs;
     } catch (err) {
       if (!missingIndex(err)) throw err;
       console.warn("The index messages(connectionId, time) is not there yet: reading the whole feed", err); // works, only slower, until the index is built
       docs = (await feed.get()).docs;
     }
     const messages: ChatMessage[] = docs
-      .map((d) => {
-        const m = d.data();
-        return { id: d.id, text: m.text as string, mine: m.fromUid === uid, ...(connection.group ? { fromUid: m.fromUid as string, fromName: (m.fromName as string | undefined) ?? "" } : {}), read: Boolean(m.read), time: iso(m.time), edited: Boolean(m.editedAt), version: Number(m.version ?? 1), hidden: Boolean(m.hidden), inBox: Boolean(m.inBox) || (!m.text && !m.media && !m.link), media: (m.media as MediaRef | undefined) ?? null, link: (m.link as MessageLink | undefined) ?? null, ...reactionsOf(m, uid), ...(m.enc ? { enc: m.enc as MessageEnc } : {}) };
-      })
+      .map((d) => toChatMessage(d.id, d.data(), uid, connection.group))
       .sort((a, b) => (a.time ?? "").localeCompare(b.time ?? ""))
       .slice(-FEED_LIMIT);
     const conversation: Conversation = { friend: { id: connection.id, name: connection.name }, messages };
     res.json(conversation);
+  }),
+);
+
+/**
+ * ONE message of the conversation, for the page a notification opens (`/n` in the app): it is shown without reading the rest. The same rules as the whole
+ * conversation, and it is NOT marked read: opening the conversation does that.
+ */
+conversationRouter.get(
+  "/:messageId",
+  asyncHandler(async (req, res) => {
+    const connection = await connectionOf(req, res);
+    if (!connection) return;
+    const uid = uidOf(res);
+    const data = (await messageCol(uid).doc(req.params.messageId).get()).data();
+    if (!data || data.connectionId !== connection.id) {
+      res.status(404).json({ error: "Message not found" });
+      return;
+    }
+    const one: SingleMessage = { friend: { id: connection.id, name: connection.name }, message: toChatMessage(req.params.messageId, data, uid, connection.group) };
+    res.json(one);
   }),
 );
 

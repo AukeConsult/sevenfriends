@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { CheckResult, HomeResult, MyKeys, ProfileDetails } from '../models';
+import { CheckResult, HomeCircleResult, MyKeys, ProfileDetails } from '../models';
 import { ActiveCircleService } from './active-circle.service';
 import { ApiService } from './api.service';
 import { FriendsService } from './friends.service';
@@ -32,20 +32,29 @@ export class NotificationsService {
   readonly homeReady = signal(false);
   private homeInflight: Promise<void> | null = null;
 
-  /** Opens Home with ONE call: requests, unread messages, the circle, the friends and my details (`POST /home`). Safe to call often: one that is running is reused. */
+  /** everything of Home was read once in this circle (it is kept here, so Home draws at once with it) */
+  readonly hasHome = signal(false);
+
+  /**
+   * Reads Home in two calls, so what needs me is on the screen first: the check (requests, unread messages), then the circle, the friends and my details
+   * (`/home/circle`, after the check, which may seat a request). The app calls it at start, whatever page it is on. Safe to call often: one that is running is reused.
+   */
   openHome(): Promise<void> {
     if (this.homeInflight) return this.homeInflight;
     const generation = this.active.generation;
-    const quiet = this.homeReady(); // a refresh of a Home that is already shown: a failure keeps what is there
+    const quiet = this.hasHome(); // a refresh of a Home that is already read: a failure keeps what is there
     const run: Promise<void> = (async () => {
       try {
-        const res = await this.api.request<HomeResult>('/home', { method: 'POST' });
+        const check = await this.api.request<CheckResult>('/notifications/check', { method: 'POST' });
         if (generation !== this.active.generation) return; // the circle was changed meanwhile: this answer is about the old one
-        this.friends.requests.set(res.requests);
-        this.messages.replace(res.messages);
+        this.friends.requests.set(check.requests);
+        this.messages.replace(check.messages);
+        const res = await this.api.request<HomeCircleResult>('/home/circle', { method: 'POST' });
+        if (generation !== this.active.generation) return;
         this.friends.replaceAll(res.circle, res.friends);
         this.profile.set(res.profile);
         this.keys.set(res.keys);
+        this.hasHome.set(true);
         this.error.set(null);
       } catch (err: any) {
         if (generation === this.active.generation && !quiet) this.error.set(err.message ?? tr('core.couldNotLoadNotifications', 'Could not load notifications'));
@@ -65,6 +74,7 @@ export class NotificationsService {
       this.inflight = null;
       this.homeInflight = null;
       this.homeReady.set(false);
+      this.hasHome.set(false);
       this.profile.set(null);
       this.keys.set(null);
       this.loading.set(false);

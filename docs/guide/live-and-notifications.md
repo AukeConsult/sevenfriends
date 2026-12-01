@@ -97,5 +97,10 @@ See `docs/notifications.md`: per-kind switches and hide-text (`PUT /preferences/
 - **Push rules:** the numbered rules are in `docs/notifications.md` (top of the file); this guide describes how the parts work.
 - **The one list of sounds** (`functions/src/models/shared/sounds.ts`: id, kind, Android key, name): the ids saved on the account, the server's channel name (`androidKeyOf` in `push.ts`) and the check of a saved choice (`preferences.ts`) all read it. The Android app gets it as the generated `SoundIds.java` (`npm run sync:android-sounds`; `npm run check:android-sounds` fails when it is out of date), and `Channels.java` uses that, with the exact saved id. A new jingle: drop the file in `frontend/public/sounds`, add it to `sounds.ts`, copy it as `client-wrappers/android/app/src/main/res/raw/<key>.mp3`, run `npm run sync:android-sounds` (it also runs by itself before every frontend start / build / watch and before `android:sync` and `android:open`, so the two lists cannot drift; `functions/test/sounds.test.ts` fails when one of the three is missing).
 
+## Opening Home (two calls)
+- `NotificationsService.openHome()` calls `POST /notifications/check` first (requests and unread messages are shown at once), then `POST /home/circle` (circle, friends, my details, my keys; after the check, which may seat a request). `POST /home` still answers everything for a copy of the app that is running.
+- The app calls it at start whatever page it is on, and keeps the answer in memory (`hasHome`), so Home draws at once and refreshes quietly. Nothing of it is saved on the device.
+- A start from a tapped notification: see `docs/notifications.md`, "A tap in the Android app".
+
 ## Friend-list reloads and answer notices
 - `FriendsService.load()` runs on opening Home and a conversation, when the app becomes visible again (`PresenceService`) and when the live friends listener fires. It tells listeners registered with `onLoaded(before, now)`; `RealtimeService.announceFriendChanges` compares the two lists to ping "answer to my request" (a friend still pending is not an answer), so extra reloads never swallow the notice.

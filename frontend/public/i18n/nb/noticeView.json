@@ -1,0 +1,13 @@
+{
+  "picture": "📷 Bilde",
+  "video": "🎬 Video",
+  "voice": "🎤 Talemelding",
+  "loading": "Åpner…",
+  "gone": "Denne meldingen finnes ikke lenger.",
+  "failed": "Kunne ikke hente meldingen.",
+  "home": "Hjem",
+  "open": "Åpne",
+  "retry": "Prøv igjen",
+  "locked": "🔒 Denne meldingen ble låst for en annen enhet.",
+  "signatureBad": "⚠ Det kunne ikke sjekkes hvem som skrev denne meldingen. Ikke stol på den."
+}

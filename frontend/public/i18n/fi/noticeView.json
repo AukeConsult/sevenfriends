@@ -1,0 +1,13 @@
+{
+  "picture": "📷 Kuva",
+  "video": "🎬 Video",
+  "voice": "🎤 Ääniviesti",
+  "loading": "Avataan…",
+  "gone": "Tätä viestiä ei enää ole.",
+  "failed": "Viestiä ei voitu ladata.",
+  "home": "Etusivu",
+  "open": "Avaa",
+  "retry": "Yritä uudelleen",
+  "locked": "🔒 Tämä viesti lukittiin toiselle laitteelle.",
+  "signatureBad": "⚠ Viestin kirjoittajaa ei voitu tarkistaa. Älä luota viestiin."
+}

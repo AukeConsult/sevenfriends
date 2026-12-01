@@ -31,6 +31,7 @@ The long parts of this guide live in `docs/guide/`. Read only the file for the a
 ## Pages
 - `/` **Notifications** (home): a quiet page with incoming friend requests and unread messages. No banner, light styling; shows "All quiet" when empty.
 - `/friends` **Friends**: the friend circle (7 slots), add/remove friends, pending/confirmed badges.
+- `/n?f=<friend>&m=<message>` **One new message**: where a tapped notification of the Android app leads (`notice-view/`): only that message is read, with **Open** (the conversation) and **Home**. See "A tap in the Android app" in `docs/notifications.md`.
 - *(removed)* The `/friends/:id/invite` page is gone: the app sends no email or SMS invitations. People are invited with a friend link (see Friend links).
 - `/friends/add` **Add a friend**: a full-screen form that ends with **Cancel** and **Send friend request** (opened from an empty seat on the Friends page).
 - `/friends/:id` **Conversation**: the message feed with one confirmed friend (click a confirmed contact, or the chat icon on its card, or Open on a message on Home). Incoming messages appear at once while the page is open (live, see Live updates); a slow 30-second refresh is only a safety net.
@@ -48,6 +49,8 @@ The long parts of this guide live in `docs/guide/`. Read only the file for the a
 - After **creating an account** (any login method) the app opens `/settings/profile` so the person can fill in their details; later logins go to Home. (`AuthService.landingPath()`.)
 - `/login` **Login**: Google, phone (SMS code: "Continue with phone" opens the number and code form inside the Login page, no page of its own), email link (`/login/email`, finished at `/login/link`) and email/password (a verification email is sent at sign-up). A signed-in user verifies a phone by SMS on the Profile page itself (Verify, then the code is typed there; a code that was sent comes back after a reload).
 - Bottom menu (always visible when signed in): Home, Friends, Profile, Settings (all four are plain links; there is no drop-up). **Log out** and Delete my account are in the "Account" card at the bottom of the Profile page. **Settings is ONE page with a tab for each part** (`settings-shell/`: Friends (route `friends`: the sleep list, accept friend requests automatically), Display and chat (route `preferences`), Notifications, Privacy lock, Install (browser only), About and rules (About, Terms, Privacy); each tab is a child route `/settings/<tab>` that shows the existing page; the sound picker is `/settings/sounds/:event`; `/privacy`, `/terms`, `/about` also exist without tabs for someone who is signed out, and `/sound-and-notifications` redirects to `/settings/sounds`).
+
+**Only what a person lands on is loaded at startup** (Home, a conversation, the page of a notification); every other route uses `loadComponent`.
 
 ## Mobile first (important)
 **The default use of this app is on a mobile phone.** All UI work must follow this:

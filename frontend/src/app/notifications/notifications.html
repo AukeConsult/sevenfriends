@@ -9,7 +9,7 @@
   } @else {
   <!-- a slim top: the small logo and the name, then a greeting and who is around -->
   <app-home-top />
-  <!-- all of this waits for the one Home call, so the page draws once, complete (no mood, count or seats that appear one by one) -->
+  <!-- what needs me shows after the first call; all of this waits for the second, and keeps its room so nothing moves under the finger -->
   @if (loaded()) {
     <h1 class="sf-home-hi">{{ greeting() }}</h1>
     <!-- the line under it has the whole width of the page -->
@@ -23,6 +23,8 @@
 
     <!-- the seven seats: pictures in a row, the empty seats too; arrange them and the silent bucket -->
     <app-home-seats (silent)="silentOpen.set(true)" (add)="addOpen.set(true)" />
+  } @else if (!error()) {
+    <div class="sf-home-wait" aria-hidden="true"><div class="sf-boot-card"></div><div class="sf-boot-card"></div></div>
   }
 
   @if (error()) {

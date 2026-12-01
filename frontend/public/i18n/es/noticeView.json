@@ -1,0 +1,13 @@
+{
+  "picture": "📷 Foto",
+  "video": "🎬 Vídeo",
+  "voice": "🎤 Mensaje de voz",
+  "loading": "Abriendo…",
+  "gone": "Este mensaje ya no está.",
+  "failed": "No se pudo cargar el mensaje.",
+  "home": "Inicio",
+  "open": "Abrir",
+  "retry": "Reintentar",
+  "locked": "🔒 Este mensaje se bloqueó para otro dispositivo.",
+  "signatureBad": "⚠ No se pudo comprobar quién escribió este mensaje. No confíes en él."
+}

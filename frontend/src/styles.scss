@@ -1677,3 +1677,17 @@ button.sf-back { padding: 0; border: 0; background: none; } // a back arrow that
 .sf-chapter-hot { background: var(--sf-red); }
 .sf-fr-poke { flex-direction: row; align-items: center; justify-content: center; gap: 0.625rem; font-weight: 600; color: var(--sf-red); }
 .sf-fr-bell { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--sf-red); font-size: 1.125rem; line-height: 1; }
+
+// ---- Starting up: shown from index.html until the first page is ready ----
+.sf-boot { position: fixed; inset: 0; z-index: 2000; max-width: var(--sf-max-width); margin: 0 auto; background: var(--sf-bg); pointer-events: none; }
+.sf-boot-bar { display: flex; align-items: center; justify-content: center; padding: calc(var(--sf-safe-top) + 0.75rem) 1rem 0.75rem; background: var(--sf-header); }
+.sf-boot-logo { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; background: var(--sf-primary); color: #fff; font-size: 1.5rem; font-weight: 700; }
+.sf-boot-card { height: 4.5rem; margin: 1rem 1rem 0; border-radius: var(--sf-radius); background: var(--sf-card); border: 1px solid var(--sf-border); animation: sf-boot-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes sf-boot-pulse { from { opacity: 1; } to { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .sf-boot-card { animation: none; } }
+
+// the room Home keeps for what comes with the second call (greeting line, mood, seats), so what is already shown does not move
+.sf-home-wait { height: 28.5rem; }
+
+// one notification, shown by itself (notice-view)
+.sf-notice-text { font-size: var(--sf-fs-title); white-space: pre-wrap; overflow-wrap: anywhere; }

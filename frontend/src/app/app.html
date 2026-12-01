@@ -3,13 +3,17 @@
   <!-- not the browser that is right for the device (Safari / Chrome / a real browser): only this page, nothing to sign in with, no other page -->
   <app-in-app-notice />
 } @else {
-  <app-poke-alarm />
+  @if (startup.released()) {
+    <app-poke-alarm />
+  }
   @for (switched of [active.epoch()]; track switched + "") {
     <router-outlet />
   }
-  @if (auth.user()) {
+  @if (auth.user() && startup.released()) {
     <app-bottom-nav />
   }
   <app-circle-switch />
-  <app-own-key-prompt />
+  @if (startup.released()) {
+    <app-own-key-prompt />
+  }
 }

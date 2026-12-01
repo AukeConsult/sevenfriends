@@ -1,0 +1,13 @@
+{
+  "picture": "📷 Zdjęcie",
+  "video": "🎬 Film",
+  "voice": "🎤 Wiadomość głosowa",
+  "loading": "Otwieranie…",
+  "gone": "Tej wiadomości już nie ma.",
+  "failed": "Nie udało się wczytać wiadomości.",
+  "home": "Start",
+  "open": "Otwórz",
+  "retry": "Spróbuj ponownie",
+  "locked": "🔒 Ta wiadomość została zablokowana dla innego urządzenia.",
+  "signatureBad": "⚠ Nie udało się sprawdzić, kto napisał tę wiadomość. Nie ufaj jej."
+}

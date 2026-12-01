@@ -66,5 +66,11 @@
 </head>
 <body>
   <app-root></app-root>
+  <!-- shown at once while the app loads (styles.scss: .sf-boot); taken away when the first page is ready (app.ts) -->
+  <div id="sf-boot" class="sf-boot" aria-hidden="true">
+    <div class="sf-boot-bar"><span class="sf-boot-logo">7</span></div>
+    <div class="sf-boot-card"></div>
+    <div class="sf-boot-card"></div>
+  </div>
 </body>
 </html>

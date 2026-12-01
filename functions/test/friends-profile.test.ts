@@ -146,9 +146,21 @@ describe("home in one call", () => {
     await u(0).raw("post", "/notifications/check").expect(200);
   });
 
+  it("split in two (the check, then the rest) it answers the same", async () => {
+    await connect(u(0), u(1));
+    await u(2).add(u(0).p); // a request that waits for u(0): the check seats it, so the friends are read after it
+    const check = await u(0).check();
+    const rest = (await u(0).raw("post", "/home/circle").expect(200)).body;
+    const whole = (await u(0).raw("post", "/home").expect(200)).body;
+    expect({ ...check, ...rest }).toEqual(whole);
+    expect(rest).not.toHaveProperty("requests");
+    expect(rest.friends).toHaveLength(2);
+  });
+
   it("is for signed-in people only", async () => {
     const request = (await import("supertest")).default;
     const { server } = await import("./helpers");
     expect((await request(server()).post("/api/home")).status).toBe(401);
+    expect((await request(server()).post("/api/home/circle")).status).toBe(401);
   });
 });

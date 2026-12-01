@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { startedByNotice } from './launch';
 
 /** True while the app reloads itself for a new version (the "close the app?" question of an installed app must not come then). */
 export const appIsUpdating = { value: false };
@@ -12,14 +13,17 @@ const RETRY_MS = 60 * 1000;
 /** The same new version is loaded again at the earliest after this long: a page that still looks old after a reload (a cache that has not caught up) must not reload at every start. */
 const NO_REPEAT_MS = 10 * 60 * 1000;
 const TRIED_KEY = 'sf-update-tried';
-/** Pages where a reload would throw away what the person is busy with (a picture being sent). */
-const BUSY_PAGE = /^\/friends\/[^/]+\/(image|video|audio)$/;
+/** Pages where a reload would throw away what the person is busy with (a picture being sent, something being put in the safebox). */
+const BUSY_PAGE = /^\/friends\/[^/]+\/(image|video|audio|safebox(\/.*)?)$/;
 
 /**
  * The Android app and the installed browser app show the live website, so a new version only needs to be loaded: when the app opens or
  * comes back to the front, and at least once an hour while it stays open, index.html is read again (never from the cache) and, when it
  * names another main script than the one running, the page is loaded again. Not in the middle of sending a picture, or while the person
  * is typing something: then it waits and tries again every minute.
+ *
+ * After a tap on a notification the page is not reloaded while the person looks at it (`hold`): it is loaded when the app goes to the background, so it is
+ * ready the next time.
  */
 @Injectable({ providedIn: 'root' })
 export class AppUpdateService {
@@ -27,18 +31,34 @@ export class AppUpdateService {
   private checking = false;
   /** a newer version (its main script) exists but the page could not be reloaded yet */
   private waiting: string | null = null;
+  /** the person came from a notification: no reload until the app has been in the background */
+  private held = startedByNotice();
 
   constructor() {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') void this.check();
+      else this.leaving();
     });
+    window.addEventListener('sf-pause', () => this.leaving()); // the Android app goes to the background
     window.addEventListener('sf-resume', () => void this.check()); // the Android app tells the page that it is back (the WebView may not send visibilitychange)
     window.addEventListener('pageshow', () => void this.check());
     void this.check();
     setInterval(() => void this.check(true), HOURLY_MS);
     setInterval(() => {
-      if (this.waiting && this.safeToReload()) this.reload(this.waiting);
+      if (this.waiting && !this.held && this.safeToReload()) this.reload(this.waiting);
     }, RETRY_MS);
+  }
+
+  /** A notification was tapped: do not reload under the person's finger. */
+  hold(): void {
+    this.held = true;
+  }
+
+  /** The app is put away: a new version that waited for that is loaded now. */
+  private leaving(): void {
+    if (!this.held) return;
+    this.held = false;
+    if (this.waiting && this.safeToReload()) this.reload(this.waiting);
   }
 
   private running(): string | null {
@@ -58,7 +78,7 @@ export class AppUpdateService {
       if (!res.ok) return;
       const latest = /<script[^>]+src="([^"]*main-[^"]+\.js)"/.exec(await res.text())?.[1]?.split('/').pop();
       if (latest && latest !== mine && !this.triedRecently(latest)) {
-        if (this.safeToReload()) this.reload(latest);
+        if (!this.held && this.safeToReload()) this.reload(latest);
         else this.waiting = latest;
       }
     } catch {
