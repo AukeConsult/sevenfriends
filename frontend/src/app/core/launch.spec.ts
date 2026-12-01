@@ -1,4 +1,4 @@
-import { launchPath } from './launch';
+import { launchPath, startPath } from './launch';
 
 describe('launchPath (where a tapped notification leads)', () => {
   it('a message or a poke: the notification page with it on top, with the circle marks kept', () => {
@@ -19,5 +19,20 @@ describe('launchPath (where a tapped notification leads)', () => {
   it('never leaves the app', () => {
     expect(launchPath({ url: 'https://example.com/x', id: 'message-m1' })).toBe('/');
     expect(launchPath({ url: '//example.com/x', id: 'message-m1' })).toBe('/');
+  });
+});
+
+describe('startPath (the address a start is changed to)', () => {
+  it('the start page, and the address of a push: the notification page', () => {
+    expect(startPath('/', '', '')).toBe('/n?open=1');
+    expect(startPath('/', '?incircle=friends', '')).toBe('/n?open=1&incircle=friends');
+    expect(startPath('/friends/abc', '?opencircle=work', '')).toBe('/n?open=1&opencircle=work');
+  });
+
+  it('a link, something shared, a page loaded again: left as it is', () => {
+    expect(startPath('/', '?friend=abc', '')).toBeNull();
+    expect(startPath('/friends/abc', '', '')).toBeNull();
+    expect(startPath('/friends/join', '?code=x', '')).toBeNull();
+    expect(startPath('/share-in', '?text=hi', '')).toBeNull();
   });
 });

@@ -60,13 +60,26 @@ function midPicture(): boolean {
   }
 }
 
+/**
+ * The address a start is changed to, or null to leave it. The start page, and the address of a push (it carries a circle mark; an Android app from before
+ * this opens it itself), start at the notification page. A link or something shared into the app keeps its address.
+ */
+export function startPath(pathname: string, search: string, hash: string): string | null {
+  const marks = new URLSearchParams(search);
+  const fromPush = marks.has('incircle') || marks.has('opencircle');
+  if (hash || [...marks.keys()].some((key) => key !== 'incircle' && key !== 'opencircle')) return null;
+  const page = pathname === '/' || (fromPush && /^\/friends\/[A-Za-z0-9_-]+$/.test(pathname));
+  const rest = marks.toString();
+  return page ? `/n?open=1${rest ? `&${rest}` : ''}` : null;
+}
+
 /** Before the app starts (main.ts): the address the router starts at. */
 export function takeLaunch(): void {
   const launch = parse(host().SfLaunch?.take() ?? '');
-  const plain = !launch && location.pathname === '/' && !location.search && !location.hash && !midPicture();
-  started = launch !== null || plain || location.pathname === '/n';
-  if (launch) history.replaceState(history.state, '', launchPath(launch));
-  else if (plain) history.replaceState(history.state, '', '/n?open=1');
+  const plain = launch || midPicture() ? null : startPath(location.pathname, location.search, location.hash);
+  const to = launch ? launchPath(launch) : plain;
+  started = to !== null || location.pathname === '/n';
+  if (to) history.replaceState(history.state, '', to);
 }
 
 /** The app starts at the notification page: the rest of it waits until that is on the screen. */

@@ -70,6 +70,11 @@ public partial class MainWindow : Window
             Left = Top = -32000;
         }
         SetUpTray();
+        // the web view does not tell the page reliably that the window is put away or comes back: the page is told here (waiting.service.ts: what waits comes first)
+        IsVisibleChanged += (_, _) => Tell(IsVisible ? "sf-resume" : "sf-pause"); // to the tray and back
+        StateChanged += (_, _) => Tell(WindowState == WindowState.Minimized ? "sf-pause" : "sf-resume");
+        Deactivated += (_, _) => Tell("sf-behind"); // another window is in use
+        Activated += (_, _) => Tell("sf-front");
         Application.Current.SessionEnding += (_, _) => _quit = true; // Windows is shutting down
         Loaded += async (_, _) =>
         {
@@ -77,6 +82,9 @@ public partial class MainWindow : Window
             if (_startHidden) Hide();
         };
     }
+
+    /// <summary>Sends an event to the web page (nothing happens before the web view is ready).</summary>
+    private void Tell(string name) => _ = Web.CoreWebView2?.ExecuteScriptAsync($"window.dispatchEvent(new Event('{name}'))");
 
     // ------------------------------------------------------------------ the tray icon
 
