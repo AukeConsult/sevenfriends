@@ -3,11 +3,11 @@
   "video": "🎬 Video",
   "voice": "🎤 Sprachnachricht",
   "loading": "Wird geöffnet…",
-  "gone": "Diese Nachricht ist nicht mehr da.",
-  "failed": "Die Nachricht konnte nicht geladen werden.",
   "home": "Start",
   "open": "Öffnen",
-  "retry": "Erneut versuchen",
   "locked": "🔒 Diese Nachricht wurde für ein anderes Gerät gesperrt.",
-  "signatureBad": "⚠ Es konnte nicht geprüft werden, wer diese Nachricht geschrieben hat. Vertraue ihr nicht."
+  "signatureBad": "⚠ Es konnte nicht geprüft werden, wer diese Nachricht geschrieben hat. Vertraue ihr nicht.",
+  "pokeFrom": "Anstupser von {{ name }}",
+  "waitingIn": "{{ count }} wartet in {{ circle }}",
+  "markRead": "Als gelesen markieren"
 }

@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { tr } from './i18n';
+import { launchPath } from './launch';
 
 const WORKER_URL = '/firebase-messaging-sw.js'; // the one service worker of the app (push + notification clicks)
 
@@ -91,12 +92,13 @@ export class DesktopNoticeService {
       return;
     }
     this.announced.add(notice.id);
+    const page = launchPath({ url: notice.go, id: notice.id, title: notice.title }); // a click opens the notification page, with this one on top
     // the event's own id is the notification's tag: different events never replace each other, and the same event never shows twice
     const options = {
       body: notice.body,
       tag: notice.id,
       silent: notice.silent,
-      data: { url: notice.go },
+      data: { url: page },
     };
     try {
       const worker = this.worker ?? (await this.registerWorker());
@@ -109,7 +111,7 @@ export class DesktopNoticeService {
       shown.onclick = () => {
         window.focus();
         shown.close();
-        void this.router.navigateByUrl(notice.go);
+        void this.router.navigateByUrl(page);
       };
       this.lastResult.set(tr('core.shownByThePage', 'Shown by the page ({{ toLocaleTimeString }})', { toLocaleTimeString: new Date().toLocaleTimeString() }));
     } catch (error) {

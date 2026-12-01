@@ -14,6 +14,7 @@ import { DeviceListService } from './device-list.service';
 import { OwnRecoveryService } from './own-recovery.service';
 import { ReencryptService } from './reencrypt.service';
 import { BrowserRuleService } from './browser-rule.service';
+import { StartupService } from './startup.service';
 
 /** How a restore from the recovery words ended. */
 export type RestoreResult = 'ok' | 'bad-words' | 'no-backup' | 'wrong-code' | 'no-key';
@@ -59,6 +60,7 @@ export class KeysService {
   private readonly deviceList = inject(DeviceListService);
   private readonly ownRecovery = inject(OwnRecoveryService);
   private readonly reencrypt = inject(ReencryptService);
+  private readonly startup = inject(StartupService);
   /** not the browser that is right for the device (the browser of another app such as Messenger, Chrome on an iPhone ...): its storage is not the one of Safari / Chrome, so a key made there would be lost */
   private readonly browserRule = inject(BrowserRuleService);
 
@@ -108,7 +110,10 @@ export class KeysService {
         this.listOk.set(false);
         this.accountId.set('');
         this.diagnosis.set(null);
-        if (uid) void this.refresh();
+        if (!uid) return;
+        // after a tapped notification the look at the keys waits until that is on the screen (opening a message needs only the key on this device)
+        if (this.startup.released()) void this.refresh();
+        else void this.startup.done.then(() => this.refresh());
       });
     });
   }

@@ -33,6 +33,12 @@ export const isCircleType = (value: unknown): value is CircleType => CIRCLE_TYPE
 /** user-account/{uid}/friend-request/{friendId} – incoming requests for that user */
 export const FRIEND_REQUEST_COLLECTION = "friend-request";
 
+/**
+ * user-account/{uid}/notice/{event id}: a notification that is waiting and is not a message (a request, an answer, a removal, a reminder ...). Saved where its
+ * push is sent (push.ts, `keep`), shown by the notification page (notices.ts).
+ */
+export const NOTICE_COLLECTION = "notice";
+
 /** user-account/{uid}/messages/{messageId} – incoming messages for that user */
 export const MESSAGE_COLLECTION = "messages";
 

@@ -95,12 +95,6 @@ export interface Conversation {
   messages: ChatMessage[];
 }
 
-/** One message of a conversation, with who the conversation is with (`GET .../messages/:messageId`, the page a notification opens). */
-export interface SingleMessage {
-  friend: { id: string; name: string };
-  message: ChatMessage;
-}
-
 /** Which messages of a conversation to delete in one go (`POST .../messages/delete`). The fields narrow it down; none = all of MY messages. */
 export interface MessageDeleteCriteria {
   /** whose messages: 'mine' (default) = the ones I wrote; 'both' = mine and the friend's. Never the friend's alone. Either way both people's copies are deleted. */

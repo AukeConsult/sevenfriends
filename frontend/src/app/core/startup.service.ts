@@ -12,12 +12,17 @@ const LATEST_MS = 8000;
 export class StartupService {
   private readonly open = signal(!startedByNotice());
   readonly released = this.open.asReadonly();
+  private finish: () => void = () => undefined;
+  /** resolves when released: for one call that waits */
+  readonly done = new Promise<void>((resolve) => (this.finish = resolve));
 
   constructor() {
-    if (!this.open()) setTimeout(() => this.release(), LATEST_MS);
+    if (this.open()) this.finish();
+    else setTimeout(() => this.release(), LATEST_MS);
   }
 
   release(): void {
     this.open.set(true);
+    this.finish();
   }
 }

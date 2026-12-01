@@ -22,7 +22,8 @@ import { PresenceService } from './core/presence.service';
 import { RealtimeService } from './core/realtime.service';
 import { NotificationsService } from './core/notifications.service';
 import { StartupService } from './core/startup.service';
-import { listenLaunch, noticeShown, startedByNotice } from './core/launch';
+import { MEDIA_RETURN_KEY, MEDIA_RETURN_MS, listenLaunch, noticeShown, startedByNotice } from './core/launch';
+import { WaitingService } from './core/waiting.service';
 
 /** The pages that are shown again at the next start: the main pages and a conversation (not forms, pickers, sign-in). */
 const REMEMBERED_PAGE = /^\/(friends(\/sleeping|\/(?!add$|join$)[^/]+)?|pending|settings\/(profile|preferences|sounds|notifications))?$/;
@@ -33,8 +34,6 @@ const REMEMBERED_PAGE = /^\/(friends(\/sleeping|\/(?!add$|join$)[^/]+)?|pending|
  * do not have to find the page again). Not kept longer: an old send page is not a place to start a new day.
  */
 const MEDIA_PAGE = /^\/friends\/[^/]+\/(image|video|audio)$/;
-const MEDIA_RETURN_KEY = 'sf-media-return';
-const MEDIA_RETURN_MS = 3 * 60 * 1000;
 
 function mediaReturn(url: string | null): string | null {
   try {
@@ -85,6 +84,7 @@ export class App {
       inject(AppUpdateService); // a new version of the web app is loaded when the app comes to the front, and at least once an hour
       const autoInvite = inject(AutoInviteService);
       const notifications = inject(NotificationsService);
+      inject(WaitingService).watch(); // back in the app: what waits comes first
 
       // the keys became ready while a friend link waits: it is answered now
       effect(() => {
@@ -116,16 +116,22 @@ export class App {
       });
     }
 
-    // the Android app: a tapped notification, or a button of its own screen, changes page here (nothing is loaded again)
-    listenLaunch(
-      (path) => void this.router.navigateByUrl(path).then((done) => { if (done === null) noticeShown(); }), // already on that page: it is shown
-      () => { if (this.startup.released()) this.injector.get(AppUpdateService).hold(); },
-    );
+    // the Android app: a tapped notification changes page here (nothing is loaded again)
+    listenLaunch((path) => {
+      if (this.startup.released()) {
+        this.injector.get(WaitingService).tapped();
+      }
+      // already on that page, or a page that is not the notification page (nothing there takes the cover away): it is shown
+      void this.router.navigateByUrl(path).then((done) => { if (done === null || !path.startsWith('/n?')) noticeShown(); });
+    });
+
+    setTimeout(() => document.getElementById('sf-boot')?.remove(), 10_000); // a list that never comes: the loading screen does not stay for ever
 
     // The page that was open last is remembered (UiPreferences.lastPage) and shown again when the app is opened at its start page.
     let first = true;
     this.router.events.subscribe((event) => {
-      if (event instanceof NavigationEnd || event instanceof NavigationError) document.getElementById('sf-boot')?.remove(); // the first page is here
+      // the first page is here. The notification page takes the loading screen away itself, when its list is there (noticeShown): one change, not two
+      if (event instanceof NavigationError || (event instanceof NavigationEnd && !event.urlAfterRedirects.startsWith('/n?'))) document.getElementById('sf-boot')?.remove();
       if (!(event instanceof NavigationEnd)) return;
       const url = event.urlAfterRedirects.split('?')[0].split('#')[0];
       if (/^\/(login|welcome)/.test(url)) noticeShown(); // signed out: nothing of the notification can be shown

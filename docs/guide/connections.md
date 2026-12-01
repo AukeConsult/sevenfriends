@@ -109,6 +109,15 @@ These rules are implemented in `functions/src` and covered by the tests in `func
 - Connections created before the shared id only delete on the deleting user's side.
 - Live updates only reach an app that is open (the listeners run in the page); there are no push notifications. With the app closed, new requests and messages are found by the next check / the next time the feed opens.
 
+## Waiting notifications
+What the notification page shows (`GET /notices`, `functions/src/notices.ts`; the app side is in docs/notifications.md, "Opening the app"). Tests: `functions/test/notices.test.ts`.
+- **A message (a poke is one) is waiting while it is unread.** It is gone when the conversation is read or the person presses Mark read. A friend on my sleep list is silent: their messages are not listed (nor their pokes, which arrive as ordinary messages).
+- **Everything else is a record**, `user-account/{uid}/notice/{event id}`, saved by `sendPush` where the push is sent (`keep`), **also when the person switched that push off**: friend requests, answers, removals, group changes, recovery requests and answers, my own devices' requests, safebox reminders. It holds the title line, the page, the circle and what it is about (`connectionId`, `from`), **never message text**. A new push that is not a chat message must pass `keep`.
+- **How it ends:** one that asks something (`ask`: a friend or recovery request, a request of my own device) stays until it is answered: a rejected or taken-back friend request is deleted at once, the rest is found out when the list is read (confirmed friend, request no longer open). The others are deleted once they have been shown (`POST /notices/seen`).
+- **Erasing:** ending a friendship deletes the records about it on every side (also a person who was only told of the request); the notice that it ended is saved after that and stays until shown. Leaving a group deletes my records about it. Deleting an account deletes my records and every record anywhere that names me (`from`; needs the `notice.from` collection group index).
+- **Circles:** the list is about the ONE circle the app is in; of every other circle the answer holds only how many, never a name or a text.
+- Events from before records were saved are not listed (except unread messages).
+
 ## Push and circles
 
 - A push device is registered with `POST /push/devices { token, app }`. `app` is `all` (the default: the website, the installed web app and the Seven Friends app, which handle every circle) or one circle type (an app made for that circle: `friends`, `buddies`, `work`, `family`). The build says which in `frontend/src/app/core/app-kind.ts`.

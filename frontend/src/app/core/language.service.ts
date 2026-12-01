@@ -6,6 +6,7 @@ import { ApiService } from './api.service';
 import { AuthService } from './auth.service';
 import { registerTranslator } from './i18n';
 import { UiPreferencesService } from './ui-preferences';
+import { StartupService } from './startup.service';
 
 /** The languages that are written from right to left. */
 export const RTL_LANGUAGES: readonly string[] = ['ar', 'he'];
@@ -67,6 +68,7 @@ export class LanguageService {
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
   private readonly prefs = inject(UiPreferencesService);
+  private readonly startup = inject(StartupService);
 
   /** the language shown now (for `Intl` and date formats) */
   readonly lang = signal(startLanguage());
@@ -77,7 +79,10 @@ export class LanguageService {
     effect(() => {
       const user = this.auth.user();
       untracked(() => {
-        if (user) void this.pull();
+        if (!user) return;
+        // after a tapped notification the profile waits until that is on the screen (the language of this device serves meanwhile)
+        if (this.startup.released()) void this.pull();
+        else void this.startup.done.then(() => this.pull());
       });
     });
   }

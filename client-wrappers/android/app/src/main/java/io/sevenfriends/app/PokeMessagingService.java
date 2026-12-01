@@ -23,6 +23,6 @@ public class PokeMessagingService extends MessagingService {
             return;
         }
         // there is no switch for a poke: it always rings
-        ContextCompat.startForegroundService(this, PokeService.start(this, data.get("title"), data.get("body"), data.get("url")));
+        ContextCompat.startForegroundService(this, PokeService.start(this, data.get("title"), data.get("body"), data.get("url"), data.get("id"), MainActivity.visible));
     }
 }

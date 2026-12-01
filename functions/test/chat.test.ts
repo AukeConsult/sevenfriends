@@ -171,31 +171,3 @@ describe("deleting the connection", () => {
     expect((await assertConsistent()).messages).toBe(2); // only "stays" (2 copies) is left
   });
 });
-
-/** The page a notification opens reads ONE message, not the whole feed. */
-describe("reading one message", () => {
-  const one = (who: User, friendId: string, messageId: string) => who.raw("get", `/circles/default/friends/${friendId}/messages/${messageId}`);
-
-  it("gives the message with who it is from, the same as in the feed, and does not mark it read", async () => {
-    const id = await connect(u(0), u(1));
-    await u(0).send(id, "first");
-    const sent = (await u(0).send(id, "are you coming?")).body;
-
-    const got = await one(u(1), id, sent.id);
-    expect(got.status).toBe(200);
-    expect(got.body.friend).toEqual({ id, name: u(0).p.name });
-    expect(got.body.message).toEqual((await u(1).feed(id)).body.messages[1]);
-    expect(got.body.message).toMatchObject({ id: sent.id, text: "are you coming?", mine: false, read: false });
-    expect((await u(1).check()).messages.map((m) => m.id)).toContain(sent.id); // still unread
-  });
-
-  it("is private, and only for a message of that conversation", async () => {
-    const id = await connect(u(0), u(1));
-    const other = await connect(u(0), u(2), "phone");
-    const sent = (await u(0).send(id, "secret")).body;
-
-    expect((await one(u(3), id, sent.id)).status).toBe(404); // not their connection
-    expect((await one(u(0), other, sent.id)).status).toBe(404); // another conversation of mine
-    expect((await one(u(0), id, "nothing")).status).toBe(404);
-  });
-});

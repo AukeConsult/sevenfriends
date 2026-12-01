@@ -147,6 +147,7 @@ recoveryRouter.post(
       body: "Open the app to unlock their old messages again.",
       url: `/friends/${connection.id}/recovery`,
       kind: "request",
+      keep: { connectionId: connection.id, from: me, ask: true },
     });
     res.status(201).json(stateOf(await liveRequest(connection.id), me, connection.name));
   }),
@@ -162,6 +163,7 @@ async function tellRequester(data: DocumentData, connection: { id: string; name:
     body: what === "done" ? "Your old messages and files can be opened on your devices again." : "They did not open your old messages. You can ask again.",
     url: `/friends/${connection.id}/recovery`,
     kind: "answer",
+    keep: { connectionId: connection.id, from: uidOf(res) },
   });
 }
 

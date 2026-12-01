@@ -35,6 +35,10 @@ public class PokeService extends Service {
     static final String EXTRA_NAME = "name";
     static final String EXTRA_TEXT = "text";
     static final String EXTRA_URL = "url";
+    /** the id of the event (`message-<id>`): Open shows exactly that poke */
+    static final String EXTRA_ID = "id";
+    /** the app was on the screen when the poke arrived */
+    static final String EXTRA_IN_APP = "inApp";
 
     private static final String CHANNEL = "poke_alarm";
     private static final int NOTIFICATION_ID = 7007;
@@ -61,8 +65,8 @@ public class PokeService extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable giveUp = this::stopSelf;
 
-    static Intent start(Context context, String name, String text, String url) {
-        return new Intent(context, PokeService.class).putExtra(EXTRA_NAME, name).putExtra(EXTRA_TEXT, text).putExtra(EXTRA_URL, url);
+    static Intent start(Context context, String name, String text, String url, String id, boolean inApp) {
+        return new Intent(context, PokeService.class).putExtra(EXTRA_NAME, name).putExtra(EXTRA_TEXT, text).putExtra(EXTRA_URL, url).putExtra(EXTRA_ID, id).putExtra(EXTRA_IN_APP, inApp);
     }
 
     @Override
@@ -74,10 +78,12 @@ public class PokeService extends Service {
         String name = intent == null ? null : intent.getStringExtra(EXTRA_NAME);
         String text = intent == null ? null : intent.getStringExtra(EXTRA_TEXT);
         String url = intent == null ? null : intent.getStringExtra(EXTRA_URL);
+        String id = intent == null ? null : intent.getStringExtra(EXTRA_ID);
+        boolean inApp = intent != null && intent.getBooleanExtra(EXTRA_IN_APP, false);
         if (name == null || name.isEmpty()) name = getString(R.string.app_name);
 
         makeChannel();
-        Intent screen = new Intent(this, PokeActivity.class).putExtra(EXTRA_NAME, name).putExtra(EXTRA_TEXT, text).putExtra(EXTRA_URL, url)
+        Intent screen = new Intent(this, PokeActivity.class).putExtra(EXTRA_NAME, name).putExtra(EXTRA_TEXT, text).putExtra(EXTRA_URL, url).putExtra(EXTRA_ID, id).putExtra(EXTRA_IN_APP, inApp)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent screenIntent = PendingIntent.getActivity(this, 0, screen, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stopIntent = PendingIntent.getService(this, 1, new Intent(this, PokeService.class).setAction(ACTION_STOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

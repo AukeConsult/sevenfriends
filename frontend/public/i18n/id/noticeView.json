@@ -3,11 +3,11 @@
   "video": "🎬 Video",
   "voice": "🎤 Pesan suara",
   "loading": "Membuka…",
-  "gone": "Pesan ini sudah tidak ada.",
-  "failed": "Pesan tidak dapat dimuat.",
   "home": "Beranda",
   "open": "Buka",
-  "retry": "Coba lagi",
   "locked": "🔒 Pesan ini dikunci untuk perangkat lain.",
-  "signatureBad": "⚠ Tidak dapat memeriksa siapa yang menulis pesan ini. Jangan percayai pesan ini."
+  "signatureBad": "⚠ Tidak dapat memeriksa siapa yang menulis pesan ini. Jangan percayai pesan ini.",
+  "pokeFrom": "Colekan dari {{ name }}",
+  "waitingIn": "{{ count }} menunggu di {{ circle }}",
+  "markRead": "Tandai dibaca"
 }

@@ -3,11 +3,11 @@
   "video": "🎬 Video",
   "voice": "🎤 Messaggio vocale",
   "loading": "Apertura…",
-  "gone": "Questo messaggio non c’è più.",
-  "failed": "Impossibile caricare il messaggio.",
   "home": "Home",
   "open": "Apri",
-  "retry": "Riprova",
   "locked": "🔒 Questo messaggio era bloccato per un altro dispositivo.",
-  "signatureBad": "⚠ Non è stato possibile verificare chi ha scritto questo messaggio. Non fidarti."
+  "signatureBad": "⚠ Non è stato possibile verificare chi ha scritto questo messaggio. Non fidarti.",
+  "pokeFrom": "Poke da {{ name }}",
+  "waitingIn": "{{ count }} in attesa in {{ circle }}",
+  "markRead": "Segna come letto"
 }

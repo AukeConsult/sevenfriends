@@ -26,6 +26,7 @@
     "deploy:hosting": "node scripts/sync-models.mjs && firebase deploy --only hosting",
     "deploy:functions": "node scripts/sync-models.mjs && firebase deploy --only functions",
     "deploy:indexes": "firebase deploy --only firestore:indexes",
+    "indexes:merge": "node scripts/merge-indexes.mjs",
     "deploy:rules": "firebase deploy --only firestore,storage",
     "android:sync": "node scripts/sync-android-sounds.mjs && npm --prefix frontend run build && npm --prefix frontend run cap -- sync android",
     "android:config": "node scripts/android-config.mjs",

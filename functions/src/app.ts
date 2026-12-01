@@ -7,6 +7,7 @@ import { inviteRouter, invitePublicRouter } from "./invite";
 import { linkPreviewRouter } from "./link-preview";
 import { messagesRouter } from "./messages";
 import { homeRouter } from "./home";
+import { noticesRouter } from "./notices";
 import { notificationsRouter } from "./notifications";
 import { preferencesRouter } from "./preferences";
 import { keysRouter } from "./keys";
@@ -56,6 +57,7 @@ export function createApp(): express.Express {
   router.use("/invite", inviteRouter);
   router.use("/link-preview", linkPreviewRouter);
   router.use("/notifications", notificationsRouter);
+  router.use("/notices", noticesRouter); // the notification page
   router.use("/home", homeRouter);
   router.use("/profile", profileRouter);
   router.use("/keys", keysRouter);

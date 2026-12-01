@@ -2,7 +2,7 @@ import { getAuth } from "firebase-admin/auth";
 import { forgetLogin } from "./auth";
 import { DocumentReference, Transaction, getFirestore } from "firebase-admin/firestore";
 import { DEFAULT_CIRCLE_ID, FRIENDS_SUBCOLLECTION, MAIL_COLLECTION, OWN_REQUEST_REMINDERS, RECOVERY_COLLECTION } from "./constants";
-import { circleCol, donationCol, friendRequestCol, keyBackupCol, keyCol, keyListCol, messageCol, ownRequestCol, profilePictureDoc, pushDeviceCol, signalCol, userDoc } from "./paths";
+import { circleCol, donationCol, friendRequestCol, keyBackupCol, keyCol, keyListCol, messageCol, noticeCol, ownRequestCol, profilePictureDoc, pushDeviceCol, signalCol, userDoc } from "./paths";
 import { leaveGroup } from "./groups";
 import { MediaRef } from "./models";
 import { deleteBox } from "./safebox";
@@ -22,6 +22,7 @@ type Peer = { uid: string | null; circleId: string | null; signaled: string[] };
  *   - their own entry, the request they received, the messages in their feed
  *   - the other person's entry, the request that person received, the other person's copy of the feed
  *   - the pings (incoming-signal) that connection sent
+ *   - the waiting notifications (notices.ts): mine, and every one in somebody else's list that is about a friendship of mine or names me
  * Invitations they sent by email (the `mail` outbox), their push devices and their uploaded picture and everything else in their media cache folder go too.
  * Entries other people wrote for this person but that were never found (the person never opened the
  * app after being added) are removed too: they hold the person's name, email and phone number.
@@ -136,7 +137,11 @@ async function eraseInTransaction(tx: Transaction, uid: string, files: Map<strin
     drop(circleCol(peer.uid).doc(peer.circleId ?? DEFAULT_CIRCLE_ID).collection(FRIENDS_SUBCOLLECTION).doc(id));
     drop(signalCol(peer.uid).doc(id));
     (await tx.get(messageCol(peer.uid).where("connectionId", "==", id))).docs.forEach(dropMessage);
+    (await tx.get(noticeCol(peer.uid).where("connectionId", "==", id))).docs.forEach((d) => drop(d.ref));
   }
+  // waiting notifications: mine, and any that somebody has because of me
+  (await tx.get(noticeCol(uid))).docs.forEach((d) => drop(d.ref));
+  (await tx.get(db.collectionGroup("notice").where("from", "==", uid))).docs.forEach((d) => drop(d.ref));
 
   // 5. what is still under my account: my messages (also any whose connection was gone already), pings
   (await tx.get(messageCol(uid))).docs.forEach(dropMessage);

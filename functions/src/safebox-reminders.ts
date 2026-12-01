@@ -25,7 +25,7 @@ export async function sendDueReminders(now: Date = new Date()): Promise<number> 
         await doc.ref.delete(); // first: a push that fails is lost rather than sent again and again
         for (const target of r.targets) {
           const title = await nameOf(target.friendUid, undefined, target.circleId).catch(() => "Safebox");
-          await sendPush(target.uid, { circleId: target.circleId, id: `reminder-${doc.id}`, title, body: "⏰ A reminder from your safebox", url: `/friends/${r.connectionId}/safebox/object/${r.itemId}`, kind: "message" });
+          await sendPush(target.uid, { circleId: target.circleId, id: `reminder-${doc.id}`, title, body: "⏰ A reminder from your safebox", url: `/friends/${r.connectionId}/safebox/object/${r.itemId}`, kind: "message", keep: { connectionId: r.connectionId, from: target.friendUid } });
         }
         sent++;
       } catch (err) {

@@ -28,6 +28,8 @@ public class MainActivity extends BridgeActivity {
     private static final String EXTRA_URL = "url";
 
     private NativeNotices nativeNotices;
+    /** the app is on the screen now (not hidden, not closed): read when a poke arrives (PokeMessagingService) */
+    static volatile boolean visible = false;
     /** a tapped notification: Android shows it at once and the web app goes to it (NoticeScreen.java) */
     private NoticeScreen noticeScreen;
 
@@ -59,10 +61,23 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    public void onStart() {
+        super.onStart();
+        visible = true;
+        if (noticeScreen != null) noticeScreen.resumed();
+    }
+
+    @Override
     public void onStop() {
-        // the app is put away: the page loads a new version of itself now, if one waits (app-update.service.ts)
+        visible = false;
+        // the app is put away: the page loads a new version of itself now, if one waits (app-update.service.ts), and covers itself (core/cover.ts). Then Android
+        // covers the web view too, so that coming back never shows the old page first (the web view may still hold its last picture)
         final WebView web = getBridge() != null ? getBridge().getWebView() : null;
-        if (web != null) web.evaluateJavascript("window.dispatchEvent(new Event('sf-pause'))", null);
+        if (web != null) {
+            web.evaluateJavascript("window.dispatchEvent(new Event('sf-pause')); !!document.getElementById('sf-cover')", covered -> {
+                if ("true".equals(covered) && !visible && noticeScreen != null) noticeScreen.cover();
+            });
+        }
         super.onStop();
     }
 
@@ -86,11 +101,6 @@ public class MainActivity extends BridgeActivity {
             noticeScreen = new NoticeScreen(this, getBridge().getWebView());
             getBridge().getWebView().addJavascriptInterface(noticeScreen, NoticeScreen.NAME);
             getBridge().addWebViewListener(new WebViewListener() {
-                @Override
-                public void onPageStarted(WebView view) {
-                    noticeScreen.pageStarted();
-                }
-
                 @Override
                 public void onPageLoaded(WebView view) {
                     noticeScreen.pageLoaded();

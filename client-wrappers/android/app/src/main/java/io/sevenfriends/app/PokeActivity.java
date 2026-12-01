@@ -19,7 +19,8 @@ import androidx.core.content.ContextCompat;
 
 /**
  * The screen of a poke alarm: shown over the lock screen, turns the screen on. It says WHO is poking (their name, and the group for a group) and the text,
- * with two buttons: Stop (silences it) and Open (silences it and opens that friend's page). It closes by itself when the alarm is over.
+ * with two buttons: Stop (silences it) and Open (silences it). When the app was hidden or closed as the poke arrived, Open shows the poke on the app's
+ * notification page, as a tapped notification does (NoticeScreen); when the app was on the screen, Open goes to that friend's page. It closes by itself when the alarm is over.
  */
 public class PokeActivity extends Activity {
 
@@ -56,6 +57,8 @@ public class PokeActivity extends Activity {
         final String name = intent.getStringExtra(PokeService.EXTRA_NAME);
         final String text = intent.getStringExtra(PokeService.EXTRA_TEXT);
         final String url = intent.getStringExtra(PokeService.EXTRA_URL);
+        final String id = intent.getStringExtra(PokeService.EXTRA_ID);
+        final boolean inApp = intent.getBooleanExtra(PokeService.EXTRA_IN_APP, false);
         float density = getResources().getDisplayMetrics().density;
         int pad = (int) (24 * density);
 
@@ -81,6 +84,8 @@ public class PokeActivity extends Activity {
             stopService(new Intent(this, PokeService.class));
             Intent main = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             if (url != null) main.putExtra("url", url);
+            // hidden or closed when it arrived: the same extras as a tapped notification has, so the app shows the poke at once (NoticeScreen) and then on its notification page
+            if (url != null && !inApp) main.putExtra("id", id).putExtra("title", getString(R.string.poke_from, name == null ? "" : name)).putExtra("body", text);
             startActivity(main);
             finish();
         });

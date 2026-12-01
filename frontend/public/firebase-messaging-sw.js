@@ -9,6 +9,12 @@
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
+// A click opens the notification page, with this one on top; the same rule as core/launch.ts (launchPath).
+const pageOf = (data) => {
+  const [, query] = String(data.url || '/').split('?');
+  return data.id ? `/n?tap=${encodeURIComponent(data.id)}${query ? `&${query}` : ''}` : data.url || '/';
+};
+
 self.addEventListener('push', (event) => {
   let payload = {};
   try {
@@ -36,7 +42,7 @@ self.addEventListener('push', (event) => {
         silent: data.silent === '1', // the person chose "No sound" for this kind of event
         requireInteraction: data.poke === '1', // a poke stays on the screen until it is clicked
         ...(data.poke === '1' ? { vibrate: [300, 150, 300, 150, 300] } : {}),
-        data: { url: data.url || '/' },
+        data: { url: pageOf(data) },
         icon: '/icons/icon-192.png',
       });
     })(),

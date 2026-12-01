@@ -4,4 +4,5 @@ export interface Launch {
   url: string;
   /** the id of the event: `message-<message id>` for a new message */
   id: string;
+  title?: string;
 }

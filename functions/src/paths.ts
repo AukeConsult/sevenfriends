@@ -8,6 +8,7 @@ import {
   KEY_COLLECTION,
   KEY_LIST_COLLECTION,
   MESSAGE_COLLECTION,
+  NOTICE_COLLECTION,
   PROFILE_PICTURE_COLLECTION,
   PROFILE_PICTURE_DOC,
   PUSH_DEVICE_COLLECTION,
@@ -30,6 +31,7 @@ export const donationCol = (uid: string) => userDoc(uid).collection(DONATION_COL
 export const circleCol = (uid: string) => userDoc(uid).collection(FRIEND_CIRCLE_COLLECTION);
 export const friendRequestCol = (uid: string) => userDoc(uid).collection(FRIEND_REQUEST_COLLECTION);
 export const messageCol = (uid: string) => userDoc(uid).collection(MESSAGE_COLLECTION);
+export const noticeCol = (uid: string) => userDoc(uid).collection(NOTICE_COLLECTION);
 export const signalCol = (uid: string) => userDoc(uid).collection(INCOMING_SIGNAL_COLLECTION);
 /** the public keys of a person's devices (the document id is the key ID) */
 export const keyCol = (uid: string) => userDoc(uid).collection(KEY_COLLECTION);

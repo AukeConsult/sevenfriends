@@ -48,8 +48,4 @@
     <string name="poke_duration_min">%1$d min</string>
     <string name="poke_setting_note">Un toque de un amigo suena como una alarma. No se puede desactivar; aquí eliges cuánto suena.</string>
 
-    <!-- the screen of a tapped notification (NoticeScreen) -->
-    <string name="notice_open">Abrir</string>
-    <string name="notice_home">Inicio</string>
-    <string name="notice_opening">Abriendo…</string>
 </resources>

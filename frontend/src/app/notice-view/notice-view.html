@@ -1,40 +1,61 @@
 <ng-container *transloco="let t">
-  <app-page-bar [title]="name() || active.words.app" />
-  <main class="sf-narrow">
-    @if (message(); as m) {
-      <div class="card">
-        <div class="card-body">
-          @if (m.fromName) { <strong class="d-block">{{ m.fromName }}</strong> }
-          @if (m.media; as media) {
-            <span class="d-block sf-hint">{{ media.kind === 'image' ? (t('noticeView.picture') || '📷 Picture') : media.kind === 'video' ? (t('noticeView.video') || '🎬 Video') : (t('noticeView.voice') || '🎤 Voice message') }}</span>
-          }
-          @if (m.locked === 'shut') {
-            <span class="d-block sf-hint">{{ t('noticeView.locked') || '🔒 This message was locked for another device.' }}</span>
-          } @else if (m.text) {
-            <p class="sf-notice-text mb-1">{{ m.text }}</p>
-          }
-          @if (m.signature === 'bad') {
-            <span class="sf-hint text-danger d-block">{{ t('noticeView.signatureBad') || '⚠ Could not check who wrote this message. Do not trust it.' }}</span>
-          }
-          @if (m.time) { <small class="sf-hint">{{ m.time | appDate: 'short' }}</small> }
-        </div>
-      </div>
-    } @else if (problem() === 'gone') {
-      <div class="alert alert-warning" role="status">{{ t('noticeView.gone') || 'This message is not there any more.' }}</div>
-    } @else if (problem() === 'failed') {
-      <div class="alert alert-danger d-flex align-items-center justify-content-between gap-2" role="alert">
-        <span>{{ t('noticeView.failed') || 'Could not load the message.' }}</span>
-        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="retry()">{{ t('noticeView.retry') || 'Retry' }}</button>
+  <main class="sf-narrow sf-notices">
+    @if (entries(); as all) {
+      <div class="vstack gap-3" #drawn>
+        @for (entry of all; track entry.id) {
+          <div class="card">
+            <div class="card-body">
+              @if (entry.message; as m) {
+                @let who = m.message.fromName ? m.message.fromName + ' · ' + m.name : m.name;
+                @if (m.poke) {
+                  <strong class="d-block">🔔 {{ t('noticeView.pokeFrom', { name: who }) || 'Poke from ' + who }}</strong>
+                } @else {
+                  <strong class="d-block">{{ who }}</strong>
+                }
+                @if (entry.item; as item) {
+                  @if (item.media; as media) {
+                    <span class="d-block sf-hint">{{ media.kind === 'image' ? (t('noticeView.picture') || '📷 Picture') : media.kind === 'video' ? (t('noticeView.video') || '🎬 Video') : (t('noticeView.voice') || '🎤 Voice message') }}</span>
+                  }
+                  @if (item.locked === 'shut') {
+                    <span class="d-block sf-hint">{{ t('noticeView.locked') || '🔒 This message was locked for another device.' }}</span>
+                  } @else if (item.inBox) {
+                    <span class="d-block sf-hint">📦</span>
+                  } @else if (item.text && !(m.poke && item.text === pokeMark)) {
+                    <p class="sf-notice-text mb-1">{{ item.text }}</p>
+                  }
+                  @if (item.signature === 'bad') {
+                    <span class="sf-hint text-danger d-block">{{ t('noticeView.signatureBad') || '⚠ Could not check who wrote this message. Do not trust it.' }}</span>
+                  }
+                } @else {
+                  <span class="d-block sf-hint">🔒 …</span>
+                }
+                @if (entry.time) { <small class="sf-hint d-block">{{ entry.time | appDate: 'short' }}</small> }
+                <div class="d-flex gap-2 mt-2">
+                  <a class="btn btn-primary btn-sm flex-fill" [routerLink]="['/friends', m.friendId]">{{ t('noticeView.open') || 'Open' }}</a>
+                  <button type="button" class="btn btn-outline-secondary btn-sm flex-fill" (click)="markRead(entry)">{{ t('noticeView.markRead') || 'Mark read' }}</button>
+                </div>
+              } @else if (entry.notice; as n) {
+                <strong class="d-block">{{ n.title }}</strong>
+                @if (entry.time) { <small class="sf-hint d-block">{{ entry.time | appDate: 'short' }}</small> }
+                <div class="d-flex gap-2 mt-2">
+                  <button type="button" class="btn btn-primary btn-sm flex-fill" (click)="open(n.url)">{{ t('noticeView.open') || 'Open' }}</button>
+                </div>
+              }
+            </div>
+          </div>
+        }
+        @for (other of others(); track other.circleId) {
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="change(other.circleId)">
+            {{ t('noticeView.waitingIn', { count: other.count, circle: circleLabel(other.circleId) }) || other.count + ' waiting in ' + circleLabel(other.circleId) }}
+          </button>
+        }
       </div>
     } @else {
       <p class="sf-hint" role="status">{{ t('noticeView.loading') || 'Opening…' }}</p>
     }
 
-    <div class="d-flex flex-column gap-2 mt-3">
-      @if (friendId() && problem() !== 'gone') {
-        <a class="btn btn-primary" [routerLink]="['/friends', friendId()]" [replaceUrl]="true">{{ t('noticeView.open') || 'Open' }}</a>
-      }
-      <a class="btn btn-outline-secondary btn-sm" routerLink="/" [replaceUrl]="true">{{ t('noticeView.home') || 'Home' }}</a>
+    <div class="d-flex flex-column mt-3">
+      <a class="btn btn-primary" routerLink="/">{{ t('noticeView.home') || 'Home' }}</a>
     </div>
   </main>
 </ng-container>

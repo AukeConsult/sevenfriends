@@ -56,6 +56,7 @@ export async function openRequest(uid: string, key: { id: string; label: string;
     body: "Open the app on a device that opens them, and tap Allow.",
     url: "/",
     kind: "request",
+    keep: { ask: true, everywhere: true },
   });
   // one more push if nobody has answered in a day (`sendDueOwnRequestReminders`); a new request starts the day again
   await getFirestore().collection(OWN_REQUEST_REMINDERS).doc(`${uid}_${key.id}`).set({ uid, keyId: key.id, at: Timestamp.fromMillis(Date.now() + DAY_MS) });
@@ -82,6 +83,7 @@ export async function sendDueOwnRequestReminders(now: Date = new Date()): Promis
           body: "Open the app on a device that opens your old messages, and tap Allow.",
           url: "/",
           kind: "request",
+          keep: { ask: true, everywhere: true },
         });
         sent++;
       } catch (err) {
@@ -102,6 +104,7 @@ export async function tellDone(uid: string, key: { id: string; label: string }):
     body: "",
     url: "/",
     kind: "answer",
+    keep: { everywhere: true },
   });
   await touchSync(uid, "keysAt");
 }

@@ -6,7 +6,7 @@ import { ensureCircle } from "./circles";
 import { circleIdOf, FRIENDS_SUBCOLLECTION } from "./constants";
 import { activeCircleOf, circleProfileOf } from "./circle-profile";
 import { AcceptOutcome, FriendRequest, settingsOf } from "./models";
-import { circleCol, friendRequestCol, readFields, userDoc, userFields } from "./paths";
+import { circleCol, friendRequestCol, noticeCol, readFields, userDoc, userFields } from "./paths";
 import { assignMissingSeats, ensureSeat, sleepListOn } from "./seats";
 import { signalRefsOf } from "./signals";
 import { touchSync } from "./sync";
@@ -107,7 +107,7 @@ export async function confirmRequest(token: DecodedIdToken, circleId: string, re
   if (result === "confirmed" && requester) {
     const { uid: to, friendId } = requester as { uid: string; friendId: string };
     const name = await nameOf(uid, token, circleId);
-    await sendPush(to, { circleId, id: `answer-${friendId}-confirmed`, title: `${name} accepted your friend request`, body: "", url: "/", kind: "answer" });
+    await sendPush(to, { circleId, id: `answer-${friendId}-confirmed`, title: `${name} accepted your friend request`, body: "", url: "/", kind: "answer", keep: { connectionId: friendId, from: uid } });
   }
   if (result === "confirmed") await touchSync(uid, "requestsAt"); // my other devices drop the request
   return result;
@@ -203,10 +203,11 @@ friendRequestsRouter.post(
       res.status(409).json({ error: "This request is already confirmed" });
       return;
     }
+    await noticeCol(uid).doc(`request-${req.params.id}`).delete(); // answered: it no longer waits
     if (requester) {
       const { uid: to, friendId } = requester as { uid: string; friendId: string };
       const name = await nameOf(uid, res.locals.token as DecodedIdToken, circleId);
-      await sendPush(to, { circleId, id: `answer-${friendId}-rejected`, title: `${name} rejected your friend request`, body: "", url: "/", kind: "answer" });
+      await sendPush(to, { circleId, id: `answer-${friendId}-rejected`, title: `${name} rejected your friend request`, body: "", url: "/", kind: "answer", keep: { connectionId: friendId, from: uid } });
     }
     await touchSync(uid, "requestsAt"); // my other devices drop the request
     res.json({ ok: true });

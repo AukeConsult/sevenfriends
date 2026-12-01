@@ -8,7 +8,7 @@ import { asyncHandler, requireAuth } from "./auth";
 import { DEFAULT_CIRCLE_ID, PUSH_DEVICE_COLLECTION, circleIdForType, circleTypeOf } from "./constants";
 import { CIRCLE_TYPES, SOUNDS, androidKeyOf } from "./models";
 import { setting } from "./settings";
-import { circleCol, pushDeviceCol, readFields, userFields } from "./paths";
+import { circleCol, noticeCol, pushDeviceCol, readFields, userFields } from "./paths";
 import { noticesOf } from "./preferences";
 import { deleteRefs } from "./signals";
 import { circleProfileOf, activeCircleOf } from "./circle-profile";
@@ -45,6 +45,12 @@ export interface PushMessage {
    * an ALARM, not a notification (see `deliver`): the app rings on the alarm volume, over the lock screen, until the person stops it
    */
   poke?: boolean;
+  /**
+   * Save it as a waiting notification (notices.ts), also when the person switched the push off. For everything that is NOT a message in a conversation (an
+   * unread message is its own record). `connectionId` and `from` say what it is about, so it goes with the friendship or the account; `ask` = it asks
+   * something of the person and stays until answered; `everywhere` = it belongs to no circle.
+   */
+  keep?: { connectionId?: string; from?: string; ask?: boolean; everywhere?: boolean };
 }
 
 /** What `sendPush` did: how many devices the person has registered, and how many of them the push reached. */
@@ -169,6 +175,10 @@ async function deliver(devices: Device[], message: { data: Record<string, string
 export async function sendPush(uid: string, push: PushMessage): Promise<PushResult> {
   try {
     const circleId = push.circleId ?? DEFAULT_CIRCLE_ID;
+    if (push.keep) {
+      const { connectionId, from, ask, everywhere } = push.keep;
+      await noticeCol(uid).doc(push.id).set({ title: cut(push.title, MAX_TITLE), url: push.url, circleId: everywhere ? null : circleId, connectionId: connectionId ?? null, from: from ?? null, ask: ask === true, createdAt: FieldValue.serverTimestamp() });
+    }
     // the switches and the devices are read at the same time (one wait, not two)
     const [account, devices] = await Promise.all([userFields(uid, "noticePreferences", "soundPreferences"), devicesFor(uid, circleTypeOf(circleId))]);
     const notices = noticesOf(account);

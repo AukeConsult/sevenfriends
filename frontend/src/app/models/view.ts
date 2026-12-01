@@ -1,4 +1,5 @@
-import { Friend } from './shared';
+import type { ChatItem } from '../core/message-lock.service';
+import { Friend, WaitingMessage, WaitingNotice } from './shared';
 
 // Small types that belong to one page / form.
 
@@ -42,4 +43,14 @@ export interface ChosenFile {
   file: File;
   state: 'waiting' | 'sending' | 'done' | 'failed';
   error?: string;
+}
+
+/** One card of the notification page: a message (`item` = it as shown, null while a locked one is being opened) or another notice. */
+export interface WaitingEntry {
+  /** the id of the event, the same as its push has */
+  id: string;
+  time: string | null;
+  message?: WaitingMessage;
+  item?: ChatItem | null;
+  notice?: WaitingNotice;
 }

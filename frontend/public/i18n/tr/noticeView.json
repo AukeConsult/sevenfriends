@@ -3,11 +3,11 @@
   "video": "🎬 Video",
   "voice": "🎤 Sesli mesaj",
   "loading": "Açılıyor…",
-  "gone": "Bu mesaj artık yok.",
-  "failed": "Mesaj yüklenemedi.",
   "home": "Ana sayfa",
   "open": "Aç",
-  "retry": "Tekrar dene",
   "locked": "🔒 Bu mesaj başka bir cihaz için kilitlenmişti.",
-  "signatureBad": "⚠ Bu mesajı kimin yazdığı doğrulanamadı. Ona güvenmeyin."
+  "signatureBad": "⚠ Bu mesajı kimin yazdığı doğrulanamadı. Ona güvenmeyin.",
+  "pokeFrom": "{{ name }} seni dürttü",
+  "waitingIn": "{{ circle }} içinde {{ count }} bekliyor",
+  "markRead": "Okundu yap"
 }

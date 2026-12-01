@@ -21,7 +21,7 @@ import { invitesSentToday, queueInvite } from "./outbox";
 import { Friend, FriendInvite, MediaRef, FriendStatus, MOOD_SILENT, NewFriend, PREMIUM_INVITER_SHARES, ProfilePicture, profileColorKey, pronounKey } from "./models";
 import { isPokePaused } from "./poke-pause";
 import { circleProfileOf, friendNameOf } from "./circle-profile";
-import { circleCol, friendRequestCol, messageCol, missingIndex, userFields } from "./paths";
+import { circleCol, friendRequestCol, messageCol, noticeCol, missingIndex, userFields } from "./paths";
 import { avatarOf, readAvatar } from "./avatar";
 import { deleteObjects } from "./sf-cache";
 import { tellFriendAsleep, touchSync } from "./sync";
@@ -370,7 +370,7 @@ friendsRouter.post(
       const myCircle = (res.locals.circleRef as DocumentReference).id;
       const fromName = await nameOf((res.locals.token as DecodedIdToken).uid, res.locals.token as DecodedIdToken, myCircle);
       for (const account of accounts) {
-        await sendPush(account, { circleId: myCircle, id: `request-${ref.id}`, title: `${fromName} wants to be your friend`, body: data.message ?? "Open Seven Friends to answer.", url: "/", kind: "request" });
+        await sendPush(account, { circleId: myCircle, id: `request-${ref.id}`, title: `${fromName} wants to be your friend`, body: data.message ?? "Open Seven Friends to answer.", url: "/", kind: "request", keep: { connectionId: ref.id, from: (res.locals.token as DecodedIdToken).uid, ask: true } });
       }
     }
     const saved = await ref.get();
@@ -623,6 +623,9 @@ friendsRouter.delete(
       if (data.status === "confirmed" && data.linkedUid) endedWith = data.linkedUid as string;
       const people = data.linkedUid ? [uid, data.linkedUid as string] : [uid];
       const feeds = await Promise.all(people.map((p) => tx.get(messageCol(p).where("connectionId", "==", id).select("media"))));
+      // what still waits about this friendship, also with a person who was only told of the request
+      const told = [...new Set([...people, ...((data.signaledUids as string[] | undefined) ?? [])])];
+      const waiting = await Promise.all(told.map((p) => tx.get(noticeCol(p).where("connectionId", "==", id))));
 
       // ---- writes ----
       tx.delete(ref);
@@ -638,6 +641,7 @@ friendsRouter.delete(
         );
       }
       feeds.forEach((feed) => feed.docs.forEach((d) => tx.delete(d.ref))); // its message feed, on both sides
+      waiting.forEach((found) => found.docs.forEach((d) => tx.delete(d.ref))); // its waiting notifications (the removal is told after this)
       files = feeds.flatMap((feed) => feed.docs.flatMap((d) => (d.data().media as MediaRef | undefined) ?? []));
     });
     await deleteObjects(files);
@@ -646,7 +650,7 @@ friendsRouter.delete(
     await Promise.all([before?.linkedUid ? touchSync(before.linkedUid as string, "requestsAt") : undefined, touchSync(uid, "requestsAt")]);
     if (endedWith) {
       const name = await nameOf(uid, res.locals.token as DecodedIdToken, circleIdOf(before));
-      await sendPush(endedWith, { circleId: (before?.peerCircleId as string | undefined) ?? DEFAULT_CIRCLE_ID, id: `removed-${id}`, title: `${name} removed the friendship`, body: "The conversation is deleted for both of you.", url: "/friends", kind: "removed" });
+      await sendPush(endedWith, { circleId: (before?.peerCircleId as string | undefined) ?? DEFAULT_CIRCLE_ID, id: `removed-${id}`, title: `${name} removed the friendship`, body: "The conversation is deleted for both of you.", url: "/friends", kind: "removed", keep: { connectionId: id, from: uid } });
     }
     res.status(204).end();
   }),

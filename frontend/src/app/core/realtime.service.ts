@@ -17,6 +17,7 @@ import { LockedItemsService } from './locked-items.service';
 import { OwnRecoveryService } from './own-recovery.service';
 import { SoundService } from './sound.service';
 import { tr } from './i18n';
+import { launchPath } from './launch';
 
 type FirestoreSdk = typeof import('firebase/firestore');
 type Added = { id: string; data: DocumentData };
@@ -182,6 +183,7 @@ export class RealtimeService {
           const isFirst = first;
           first = false;
           onSnapshot(snapshot, isFirst);
+          if (!isFirst) this.live.emit({ type: 'waiting' });
         },
         (error) => {
           console.warn(`Live updates of ${label} stopped (${error.message}); trying again in a few seconds`);
@@ -383,7 +385,11 @@ export class RealtimeService {
       if (time?.toMillis && Date.now() - time.toMillis() > minutes * 60 * 1000) continue;
       const connectionId = m.data['connectionId'] as string | undefined;
       const text = m.data['enc'] ? '' : String(m.data['text'] ?? '');
-      const poke = { id: m.id, name: String(m.data['fromName'] ?? ''), text: text.length > 120 ? `${text.slice(0, 120)}…` : text, url: connectionId ? `/friends/${connectionId}` : '/' };
+      // The app hidden (or its window not in front): Open leads to the notification page, in the circle of the poke (it hears every circle).
+      // The person is looking at the app: Open goes to the conversation.
+      const looking = document.visibilityState === 'visible' && document.hasFocus();
+      const url = !connectionId ? '/' : looking ? `/friends/${connectionId}` : launchPath({ url: `/friends/${connectionId}?opencircle=${circleType(circleOf(m.data))}`, id: `message-${m.id}` });
+      const poke = { id: m.id, name: String(m.data['fromName'] ?? ''), text: text.length > 120 ? `${text.slice(0, 120)}…` : text, url };
       if (bridge) bridge.postMessage({ type: 'poke', ...poke });
       else this.pokeAlarm.ring(poke); // a browser rings in the page too: a computer that has both the Windows app and a browser open rings in both
     }

@@ -3,7 +3,7 @@ import { DecodedIdToken } from "firebase-admin/auth";
 import { Request, Response } from "express";
 import { DEFAULT_CIRCLE_ID, FRIENDS_SUBCOLLECTION, SAFEBOX_REMINDERS, MAX_FRIENDS, MAX_GROUP_DESCRIPTION, MAX_GROUP_MEMBERS, MAX_NAME_LENGTH } from "./constants";
 import { freeSeat, assignMissingSeats } from "./seats";
-import { circleCol, groupDoc, messageCol, userFields } from "./paths";
+import { circleCol, groupDoc, messageCol, noticeCol, userFields } from "./paths";
 import { nameOf, sendPush } from "./push";
 import { settingsOf } from "./models";
 import { parsePicture } from "./avatar";
@@ -70,6 +70,7 @@ export async function createGroup(req: Request, res: Response): Promise<void> {
  */
 export async function leaveGroup(uid: string, entryRef: DocumentReference, groupId: string, how: "left" | "removed" = "left", wipe = false): Promise<void> {
   const mine = await messageCol(uid).where("connectionId", "==", groupId).select("media").get();
+  const waiting = await noticeCol(uid).where("connectionId", "==", groupId).select().get(); // what waited for me about this group
   const group = groupDoc(groupId);
   let last = false;
   let remaining: Record<string, string> = {};
@@ -86,6 +87,7 @@ export async function leaveGroup(uid: string, entryRef: DocumentReference, group
     last = Object.keys(members).length === 0;
     tx.delete(entryRef);
     mine.docs.forEach((d) => tx.delete(d.ref));
+    waiting.docs.forEach((d) => tx.delete(d.ref));
     if (last) tx.delete(group);
     else tx.update(group, { members: { ...members }, invitedBy, memberOrder: order, ...(data?.createdBy === uid ? { createdBy: order[0] } : {}) }); // the owner leaves: the next member of the list is the owner
   });
@@ -97,7 +99,7 @@ export async function leaveGroup(uid: string, entryRef: DocumentReference, group
     // the others are told: when the account is deleted what the person saved is gone; otherwise it stays, but is no longer theirs to open
     const who = firstText((await userFields(uid, "displayName"))?.displayName) ?? "Someone";
     await Promise.all(Object.entries(remaining).map(([memberUid, circleId]) =>
-      sendPush(memberUid, { circleId, id: `group-${groupId}-${how}-${uid}`, title: `${who} ${how === "left" ? "left" : "was removed from"} ${groupName}`, body: wipe ? "Their messages and safebox items in the group are gone." : "What they saved in the safebox stays. They can no longer open it.", url: `/friends/${groupId}`, kind: "removed" }),
+      sendPush(memberUid, { circleId, id: `group-${groupId}-${how}-${uid}`, title: `${who} ${how === "left" ? "left" : "was removed from"} ${groupName}`, body: wipe ? "Their messages and safebox items in the group are gone." : "What they saved in the safebox stays. They can no longer open it.", url: `/friends/${groupId}`, kind: "removed", keep: { connectionId: groupId, from: uid } }),
     ));
   }
   if (last) {
@@ -268,7 +270,7 @@ export async function addGroupMember(req: Request, res: Response, groupId: strin
   await syncMemberCount(groupId);
   await touchSync(newUid, "requestsAt");
   const adder = await nameOf(uid, res.locals.token as DecodedIdToken, (res.locals.circleRef as DocumentReference).id);
-  await sendPush(newUid, { circleId, id: `group-${groupId}-added-${newUid}`, title: `${adder} added you to ${data.name}`, body: added === "asleep" ? "It is on your sleep list: you have no free seat." : "", url: `/friends/${groupId}`, kind: "request" });
+  await sendPush(newUid, { circleId, id: `group-${groupId}-added-${newUid}`, title: `${adder} added you to ${data.name}`, body: added === "asleep" ? "It is on your sleep list: you have no free seat." : "", url: `/friends/${groupId}`, kind: "request", keep: { connectionId: groupId, from: uid } });
   res.json({ asleep: added === "asleep" });
 }
 
@@ -290,7 +292,7 @@ export async function removeGroupMember(req: Request, res: Response, groupId: st
   await touchSync(memberUid, "requestsAt");
   if (memberUid !== uid) {
     const by = await nameOf(uid, res.locals.token as DecodedIdToken, (res.locals.circleRef as DocumentReference).id);
-    await sendPush(memberUid, { circleId: members[memberUid], id: `group-${groupId}-removed-${memberUid}`, title: `${by} removed you from ${data.name}`, body: "The messages and files of the group are no longer on your side.", url: "/friends", kind: "removed" });
+    await sendPush(memberUid, { circleId: members[memberUid], id: `group-${groupId}-removed-${memberUid}`, title: `${by} removed you from ${data.name}`, body: "The messages and files of the group are no longer on your side.", url: "/friends", kind: "removed", keep: { connectionId: groupId, from: uid } });
   }
   res.status(204).end();
 }

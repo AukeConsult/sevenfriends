@@ -1,6 +1,6 @@
 import { ActiveCircleService } from './active-circle.service';
 import { Injectable, inject } from '@angular/core';
-import { ChatMessage, Conversation, SingleMessage, MessageDeleteCriteria, MessageDeleteResult, MessageEncMedia, MessageLink, NewMedia, ReactionId } from '../models';
+import { ChatMessage, Conversation, MessageDeleteCriteria, MessageDeleteResult, MessageEncMedia, MessageLink, NewMedia, ReactionId } from '../models';
 import { ApiError, ApiService } from './api.service';
 import { FriendsService } from './friends.service';
 import { ChatItem, MessageLockService, SealedText, TextStamp, newMessageId } from './message-lock.service';
@@ -24,12 +24,6 @@ export class ChatService {
   async load(friendId: string): Promise<Omit<Conversation, 'messages'> & { messages: ChatItem[] }> {
     const conversation = await this.api.request<Conversation>(this.base(friendId));
     return { ...conversation, messages: await this.lock.openAll(friendId, conversation.messages) };
-  }
-
-  /** ONE message (the page of a notification), opened on this device like the ones of the feed. */
-  async one(friendId: string, messageId: string): Promise<Omit<SingleMessage, 'message'> & { message: ChatItem }> {
-    const res = await this.api.request<SingleMessage>(`${this.base(friendId)}/${encodeURIComponent(messageId)}`);
-    return { friend: res.friend, message: await this.lock.open(friendId, res.message) };
   }
 
   /**

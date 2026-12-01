@@ -3,11 +3,11 @@
   "video": "🎬 Video",
   "voice": "🎤 Spraakbericht",
   "loading": "Openen…",
-  "gone": "Dit bericht is er niet meer.",
-  "failed": "Het bericht kon niet worden geladen.",
   "home": "Home",
   "open": "Openen",
-  "retry": "Opnieuw proberen",
   "locked": "🔒 Dit bericht was vergrendeld voor een ander apparaat.",
-  "signatureBad": "⚠ Er kon niet worden gecontroleerd wie dit bericht schreef. Vertrouw het niet."
+  "signatureBad": "⚠ Er kon niet worden gecontroleerd wie dit bericht schreef. Vertrouw het niet.",
+  "pokeFrom": "Por van {{ name }}",
+  "waitingIn": "{{ count }} wachtend in {{ circle }}",
+  "markRead": "Als gelezen markeren"
 }
