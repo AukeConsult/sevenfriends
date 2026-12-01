@@ -314,17 +314,19 @@ button.sf-back { padding: 0; border: 0; background: none; } // a back arrow that
 router-outlet + * { display: block; min-height: 100dvh; }
 
 // ---- Page containers (all leave room for the always-visible bottom menu) ----
+// ---- Narrow side gaps: ONE rule for the pages that need the width (the conversation, its writing field, the safebox and its pages). They follow the width of the view.
+app-chat, .sf-send-bottom, .sf-send-embedded, .sf-box-page, .sf-page-item, .sf-page-view { --sf-gutter: clamp(0.25rem, 1vw, 1rem); }
 .sf-page, .sf-content, .sf-feed {
   padding: 1.5rem var(--sf-gutter) calc(4.5rem + env(safe-area-inset-bottom));
 }
 .sf-page { max-width: 40rem; margin: 0 auto; }
 .sf-page.sf-page-wide { max-width: 64rem; } // lists with long file names use more of a wide screen
-.sf-page.sf-page-wide { max-width: none; padding-inline: 0.75rem; }
-.sf-page.sf-page-item { max-width: 34rem; padding-inline: 0.75rem; } // one item of the safebox (note, secret, date, upload, links): a form column, not the whole screen
+.sf-page.sf-page-wide { max-width: none; }
+.sf-page.sf-page-item, .sf-page.sf-page-view { padding-inline: var(--sf-gutter); }
+.sf-page.sf-page-item { max-width: 34rem; } // one item of the safebox (note, secret, date, upload, links): a form column, not the whole screen
 .sf-obj-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 0.75rem; > * { grid-column: 1 / -1; } > .sf-obj-half { grid-column: auto; min-width: 0; } } // the fields of an item: one column, but a date and its time sit side by side on one line
-.sf-page.sf-page-view { max-width: 50rem; padding-inline: 0.75rem; } // the view of a file: wider, for pictures, documents and sheets
-.sf-page.sf-box-page { padding: 0.5rem 1.5rem calc(4.5rem + env(safe-area-inset-bottom)); gap: 0.375rem; } // the safebox list: room on both sides and at the bottom, clear of the bottom menu // a file view uses the whole width of the screen
-@media (max-width: 575.98px) { .sf-page.sf-page-wide, .sf-page.sf-page-item, .sf-page.sf-page-view { padding-inline: 1.25rem; } .sf-page.sf-box-page { padding-inline: 1.5rem; } } // the pages with their own side padding get room on a phone too
+.sf-page.sf-page-view { max-width: 50rem; } // the view of a file: wider, for pictures, documents and sheets
+.sf-page.sf-box-page { padding: 0.5rem var(--sf-gutter) calc(4.5rem + env(safe-area-inset-bottom)); gap: 0.375rem; } // the safebox list: clear of the bottom menu
 .sf-content { padding-top: 0.75rem; }
 .sf-feed { width: 100%; max-width: var(--sf-list-max-width); margin-inline: auto; display: flex; flex-direction: column; gap: 0.5rem; padding-top: 0.75rem; padding-bottom: calc(3.5rem + 4rem + env(safe-area-inset-bottom)); } // + the composer
 .sf-landing {

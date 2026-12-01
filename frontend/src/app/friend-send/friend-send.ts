@@ -48,10 +48,25 @@ export class FriendSend {
       const field = this.field()?.nativeElement;
       if (!field) return;
       setTimeout(() => {
+        const before = field.offsetHeight;
         field.style.height = 'auto';
         field.style.height = `${field.scrollHeight}px`;
+        if (field.offsetHeight > before) this.keepInView(field);
       });
     });
+  }
+
+  /**
+   * A field that grew low on the screen grows downwards, out of sight: the page is scrolled up by what is hidden. The visible part ends at the bottom menu,
+   * or higher up at the on-screen keyboard (iPhone Safari draws it over the page, only `visualViewport` knows how much is left).
+   */
+  private keepInView(field: HTMLElement): void {
+    const view = window.visualViewport;
+    let end = view ? view.offsetTop + view.height : window.innerHeight;
+    const menu = document.querySelector('.sf-menu')?.getBoundingClientRect();
+    if (menu && menu.height) end = Math.min(end, menu.top);
+    const hidden = (field.closest('.sf-send-row') ?? field).getBoundingClientRect().bottom + 8 - end;
+    if (hidden > 0) window.scrollBy(0, hidden);
   }
 
   protected readonly field = viewChild<ElementRef<HTMLTextAreaElement>>('field');
