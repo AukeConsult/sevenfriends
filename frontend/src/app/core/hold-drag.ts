@@ -91,8 +91,10 @@ export class HoldDrag {
     const over = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>(this.options.selector)?.dataset[this.options.key] ?? null;
     this.dropId.set(over && over !== this.dragId() ? over : null);
     const edge = 80; // near the top or the bottom of the screen the page scrolls
-    if (event.clientY < edge) window.scrollBy(0, -14);
-    else if (event.clientY > window.innerHeight - edge) window.scrollBy(0, 14);
+    const screen = document.querySelector<HTMLElement>('.sf-friend-feed > router-outlet + *'); // a friend's fixed screen scrolls inside, the window does not
+    const scrollBy = (dy: number) => (screen ? screen.scrollBy(0, dy) : window.scrollBy(0, dy));
+    if (event.clientY < edge) scrollBy(-14);
+    else if (event.clientY > window.innerHeight - edge) scrollBy(14);
   };
 
   private readonly end = (): void => {

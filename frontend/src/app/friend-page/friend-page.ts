@@ -31,8 +31,9 @@ import { FriendContext } from './friend-context';
   templateUrl: './friend-page.html',
   // every page under the header has the look of the conversation: a light tint of the friend's colour, and my own colour for what is mine
   host: {
-    class: 'd-block sf-friend-page',
+    class: 'sf-friend-page',
     '[class.sf-feed-tinted]': '!!feedBackground()',
+    '[class.sf-friend-feed]': 'fixedScreen()',
     '[style.--sf-feed-bg]': 'feedBackground()',
     '[style.--sf-friend]': 'ctx.friendColor()',
     '[style.--sf-friend-ink]': 'ctx.friendInk()',
@@ -49,6 +50,7 @@ export class FriendPage {
   protected readonly myColor = computed(() => profileColorHex(this.myAvatar.color()));
   protected readonly myInk = computed(() => profileColorInk(this.myAvatar.color()));
   private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** the feed is oldest first (newest at the bottom): the Send form is at the bottom too, otherwise under the header */
   protected readonly sendAtBottom = computed(() => this.onFeed() && !this.ctx.feed()?.sortDesc());
   private readonly bar = viewChild<ElementRef<HTMLElement>>('bar');
@@ -64,6 +66,10 @@ export class FriendPage {
   /** the menu has no item for the page you are already on */
   protected readonly onSafebox = computed(() => this.url().startsWith(`/friends/${this.ctx.friendId}/safebox`));
   protected readonly onFeed = computed(() => this.url().replace(/\/$/, '') === `/friends/${this.ctx.friendId}`);
+  /** the safebox list (not one item of it) */
+  private readonly onBoxList = computed(() => this.url().replace(/\/$/, '') === `/friends/${this.ctx.friendId}/safebox`);
+  /** the conversation and the safebox list are ONE fixed screen: header, bottom and menu stay, only the page between them scrolls (see `.sf-friend-feed`) */
+  protected readonly fixedScreen = computed(() => this.onFeed() || this.onBoxList());
   protected readonly onSend = computed(() => this.url().startsWith(`/friends/${this.ctx.friendId}/send`));
   protected readonly onProfile = computed(() => this.url().startsWith(`/friends/${this.ctx.friendId}/profile`));
   protected readonly onRecovery = computed(() => this.url().startsWith(`/friends/${this.ctx.friendId}/recovery`));
@@ -114,6 +120,65 @@ export class FriendPage {
       if (!this.onSend()) return;
       untracked(() => {
         void this.router.navigate(['/friends', this.ctx.friendId], { replaceUrl: true });
+      });
+    });
+
+    // the conversation is ONE screen (header, feed, Send form, bottom menu) that never scrolls itself; only the feed does. On iPhone the on-screen keyboard
+    // covers the page instead of shrinking it, so the screen is made as high as what is left (`visualViewport`) and kept at its top: the header never leaves
+    effect((onCleanup) => {
+      const view = window.visualViewport;
+      if (!this.fixedScreen() || !view) return;
+      const root = document.documentElement;
+      root.classList.add('sf-locked'); // the page behind never scrolls (a class, not `:has`: older Safari)
+      const fit = () => {
+        if (view.scale > 1.01) return; // pinched in: the screen is left as it was
+        root.style.setProperty('--sf-vv-top', `${view.offsetTop}px`);
+        root.style.setProperty('--sf-vv-height', `${view.height}px`);
+        root.classList.toggle('sf-keyboard', window.innerHeight - view.height > 150); // the keyboard is open: it covers the bottom menu
+      };
+      fit();
+      view.addEventListener('resize', fit);
+      view.addEventListener('scroll', fit);
+      onCleanup(() => {
+        view.removeEventListener('resize', fit);
+        view.removeEventListener('scroll', fit);
+        root.style.removeProperty('--sf-vv-top');
+        root.style.removeProperty('--sf-vv-height');
+        root.classList.remove('sf-keyboard', 'sf-locked');
+      });
+    });
+
+    // the feed scrolls over the full height of the screen, behind the header and the Send form: its padding is exactly what they cover (they change height: a longer text in the field,
+    // the help, a band), and a feed that was at its end stays at its end when that happens
+    effect((onCleanup) => {
+      if (!this.fixedScreen()) return;
+      const host = this.host.nativeElement;
+      const sizes = new ResizeObserver(() => measure());
+      const measure = () => {
+        const outlet = host.querySelector<HTMLElement>(':scope > router-outlet');
+        const chat = outlet?.nextElementSibling as HTMLElement | null | undefined; // the page the router shows (the feed, the safebox list)
+        if (!chat || !outlet) return;
+        const send = host.querySelector<HTMLElement>(':scope > .sf-send-bottom');
+        const top = outlet.offsetTop;
+        const bottom = send ? host.clientHeight - send.offsetTop : parseFloat(getComputedStyle(host).paddingBottom) || 0;
+        if (host.style.getPropertyValue('--sf-feed-top') === `${top}px` && host.style.getPropertyValue('--sf-feed-bottom') === `${bottom}px`) return;
+        const atEnd = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;
+        host.style.setProperty('--sf-feed-top', `${top}px`);
+        host.style.setProperty('--sf-feed-bottom', `${bottom}px`);
+        if (atEnd) chat.scrollTop = chat.scrollHeight;
+      };
+      const watch = () => {
+        sizes.disconnect();
+        sizes.observe(host);
+        for (const child of Array.from(host.children)) if (child !== host.querySelector(':scope > router-outlet')?.nextElementSibling) sizes.observe(child);
+        measure();
+      };
+      const changes = new MutationObserver(watch);
+      changes.observe(host, { childList: true });
+      watch();
+      onCleanup(() => {
+        sizes.disconnect();
+        changes.disconnect();
       });
     });
 

@@ -54,6 +54,10 @@ export class Chat {
   private readonly router = inject(Router);
   private lastLive = this.realtime.latestMessage()?.seq ?? 0; // live messages before this page opened are not news
   private readonly end = viewChild<ElementRef<HTMLElement>>('end');
+  /** the conversation scrolls inside this block (its host), never the page: the header, the Send form and the bottom menu stay where they are */
+  private readonly scroller = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  /** a finger or the wheel moved the feed: the timed scrolls to the newest message stop, so they never fight the person */
+  private moved = false;
 
   /** everything about this friend that the header shares with the pages under it (the friend, the colour, the padlock, the profile) */
   protected readonly ctx = inject(FriendContext);
@@ -205,7 +209,7 @@ export class Chat {
     // leaving the feed (any page): remember where it was scrolled to
     this.router.events.pipe(filter((e) => e instanceof NavigationStart), takeUntilDestroyed()).subscribe(() => {
       if (!this.loaded()) return; // the feed was not shown yet: nothing to remember
-      const place = { y: window.scrollY, newest: this.messages().filter((m) => !m.id.startsWith('pending-')).at(-1)?.id ?? null, desc: this.sortDesc() };
+      const place = { y: this.scroller.scrollTop, newest: this.messages().filter((m) => !m.id.startsWith('pending-')).at(-1)?.id ?? null, desc: this.sortDesc() };
       this.prefs.set('feedPlace', { ...this.prefs.get('feedPlace'), [this.friendId]: place });
     });
     this.refresh(true);
@@ -512,6 +516,7 @@ export class Chat {
   @HostListener('document:touchstart', ['$event'])
   protected onTouchStart(event: TouchEvent): void {
     const touch = event.touches[0];
+    this.moved = true;
     // only one finger, and not on something that uses sideways movement itself (text, sliders, players, scrolling strips)
     this.swipe = event.touches.length === 1 && touch && !usesSideways(event.target as Element | null) ? { x: touch.clientX, y: touch.clientY, time: Date.now() } : null;
   }
@@ -572,7 +577,7 @@ export class Chat {
     }
     this.cleanupOpen.set(true);
     this.cleanupDone.set(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' }); // the frame is at the top of the page: bring it into view
+    this.scroller.scrollTo({ top: 0, behavior: 'smooth' }); // the frame is at the top of the feed: bring it into view
     this.recount(0);
   }
 
@@ -631,7 +636,8 @@ export class Chat {
 
   /** Back to the place the feed was left at (again after a while: pictures and videos take their height when they are loaded). */
   private scrollBack(y: number): void {
-    for (const wait of [50, 400, 1200]) setTimeout(() => window.scrollTo({ top: y }), wait);
+    this.moved = false;
+    for (const wait of [50, 400, 1200]) setTimeout(() => { if (!this.moved) this.scroller.scrollTo({ top: y }); }, wait);
   }
 
   private scrollDown(): void {
@@ -639,10 +645,12 @@ export class Chat {
     // screen, where the Send form (sticky above the bottom menu) covers it; the bottom of the page leaves the Send form under the last message.
     // a moment later: the feed and the message field have been drawn in their new places by then. Again after a while: a picture or a
     // video preview takes its height only when it has been loaded, which would leave the new message below the screen.
+    this.moved = false;
     for (const wait of [50, 400, 1200]) {
       setTimeout(() => {
-        if (this.sortDesc()) window.scrollTo({ top: 0 });
-        else if (this.end()) window.scrollTo({ top: document.documentElement.scrollHeight }); // the very bottom of the page: the Send form is in its own place under the last message
+        if (this.moved) return;
+        if (this.sortDesc()) this.scroller.scrollTo({ top: 0 });
+        else if (this.end()) this.scroller.scrollTo({ top: this.scroller.scrollHeight }); // the very bottom of the feed: the Send form is under it, in its own place (a short feed does not scroll)
       }, wait);
     }
   }

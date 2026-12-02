@@ -1095,11 +1095,24 @@ app-voice { display: contents; }
   p { margin: 0; }
   .sf-box-keystatus { justify-content: flex-start; margin: 0; } } // the page "Locking and keys" of a friend (it was the padlock frame of the safebox)
 // Send a message: what is mine has my colour, as my bubbles in the conversation; the rest is as light as the feed
-.sf-friend-page { min-height: 100dvh; } // the tint of the friend's colour reaches the bottom also on a short page
+.sf-friend-page { display: block; min-height: 100dvh; } // the tint of the friend's colour reaches the bottom also on a short page
+// The conversation is ONE fixed screen: the header on top, the Send form and the bottom menu at the bottom, and only the feed between them scrolls (never the page: on iPhone it
+// would drag everything). The Send form grows upwards (the feed gets less room). `--sf-vv-*` (the part of the screen the on-screen keyboard leaves, set by the friend page) keeps it above the keyboard
+.sf-friend-page.sf-friend-feed { position: fixed; top: var(--sf-vv-top, 0); inset-inline: 0; height: var(--sf-vv-height, 100dvh); min-height: 0; max-width: var(--sf-max-width); margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+.sf-friend-feed > * { flex: none; }
+// the feed fills the whole screen and scrolls behind the header and the Send form (its padding is what they cover, measured by the friend page), so its scroll bar has the full height
+.sf-friend-feed > router-outlet + * { position: absolute; inset: 0; box-sizing: border-box; min-height: 0; padding-top: var(--sf-feed-top, 0); padding-bottom: var(--sf-feed-bottom, 0); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+:where(.sf-friend-feed > *) { position: relative; z-index: 2; } // the header, the Send form and the bands are over the feed
+.sf-friend-feed > .sf-send-bottom { margin-top: auto; }
+.sf-friend-feed > .sf-send-embedded { margin-top: 0; }
+.sf-friend-feed .sf-send-page, .sf-friend-feed .sf-send-bottom { background: transparent; } // nothing behind the Send form but the feed: the messages show around the writing pill
+html.sf-keyboard .sf-friend-feed { padding-bottom: 0; } // the keyboard covers the bottom menu: the Send form sits right on it
+html.sf-locked, html.sf-locked body { overflow: hidden; overscroll-behavior: none; height: 100%; } // the page behind the conversation never moves
 .sf-send-quick { border-radius: 1.25rem 1.25rem 0.25rem 1.25rem; background: var(--sf-card); border: 1px solid var(--sf-border); color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; &.sf-mine-bubble { background: var(--sf-my, linear-gradient(135deg, var(--sf-primary), var(--sf-primary-2))); color: var(--sf-my-ink, #fff); border-color: transparent; } }
 // the large frame to write in (Send a message): white, with a border; what opens covers it
 .sf-inline-edit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; width: 100%; max-width: var(--sf-list-max-width); margin-left: auto; textarea { resize: none; max-height: 40dvh; field-sizing: content; } } // my message being edited: a field in its place, with Cancel and Save
-.sf-send-bottom { position: sticky; bottom: calc(4rem + env(safe-area-inset-bottom)); margin-bottom: calc(4rem + env(safe-area-inset-bottom)); background: transparent; z-index: 2; } // the Send form under an oldest-first feed: stays above the bottom menu
+@supports (-webkit-touch-callout: none) { .sf-send-text, .sf-inline-edit textarea { font-size: max(16px, var(--sf-fs-text)); } } // iPhone zooms the whole page when a field smaller than 16px gets the focus, which breaks the fixed screen
+.sf-send-bottom { background: transparent; } // the Send form under an oldest-first feed: under the feed, above the bottom menu (the feed is what scrolls)
 app-poke-frame { display: contents; } // the empty host would be one more row of the page (and one more gap)
 .sf-send-embedded { padding-bottom: 0.5rem; gap: 0.5rem; } // the Send form over the feed: the feed follows right under it (no room for the bottom menu here)
 .sf-send-row { display: flex; align-items: flex-end; gap: 0.5rem; } // WhatsApp style: the writing pill and the round main button side by side
@@ -1112,6 +1125,7 @@ app-poke-frame { display: contents; } // the empty host would be one more row of
 .sf-send-add { border: 1px dashed var(--sf-primary); border-radius: 1.25rem; color: var(--sf-primary); background: transparent; }
 .sf-send-addframe { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; padding: 0.75rem; background: var(--sf-card); border: 1px solid var(--sf-border); border-radius: 1rem; }
 .sf-box-tools:not(:has(details[open])) { position: sticky; top: var(--sf-bar-h, 3.75rem); z-index: 2; padding-block: 0.375rem; margin-bottom: 0; background: transparent; } // New, the padlock and the search stay under the header while the list scrolls (not while a frame of it is open: it would cover the page)
+.sf-friend-feed > router-outlet + * .sf-box-tools:not(:has(details[open])) { top: var(--sf-feed-top, 0); } // in the fixed screen the page scrolls from the top of the screen: New and the search stay right under what covers it
 .sf-box-tools { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 0.5rem; margin-top: 0; margin-bottom: 0.25rem; > details { margin: 0; } > details[open] { flex: 1 1 100%; } } // the padlock and the Add files frame side by side
 .sf-box-newnote { display: inline-flex; align-items: center; gap: 0.375rem; min-height: var(--sf-touch); padding: 0.5rem 0.875rem; border: 1px solid var(--sf-border); border-radius: 999px; background: var(--sf-card); color: var(--sf-primary); font-size: var(--sf-fs-description); font-weight: 600; text-decoration: none; } // the "New note" pill beside the round Add files icon
 .sf-box-new:not([open]) { border-radius: 999px; summary { gap: 0.375rem; padding: 0.5rem 0.875rem; font-size: var(--sf-fs-description); font-weight: 600; color: var(--sf-primary); &::after { display: none; } } } // the New frame, closed: one pill; open: the whole frame with a pill for each kind
