@@ -1,3 +1,4 @@
+import { tabVisible } from './in-view';
 import { Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { PokeAlarmService } from './poke-alarm.service';
 import { Capacitor } from '@capacitor/core';
@@ -413,6 +414,7 @@ export class RealtimeService {
       !first,
     );
     const added = all.filter((m) => circleOf(m.data) === this.active.id);
+    const reading = tabVisible() ? this.openFeed() : null; // the open feed is seen only while the app is in view; the focus is not asked (iPhone Safari and the Windows app do not report it right)
     if (first && this.openFeed()) {
       // a restart of the listeners while a conversation is open: what came meanwhile for that feed is shown there (silently)
       for (const m of added) {
@@ -426,10 +428,10 @@ export class RealtimeService {
         const connectionId = m.data['connectionId'] as string | undefined;
         if (connectionId) this.latestMessage.set({ connectionId, messageId: m.id, seq: ++this.seq });
       }
-      // a sound, unless I am reading that very conversation (I see the message arrive)
+      // a sound, unless I am reading that very conversation (I see the message arrive): its feed is open AND the app is in front. An open feed in a hidden tab (or minimized, or in the tray) is not seen.
       // a friend on my sleep list is silent: no sound and no desktop notice, unless the message is a poke (it stays unread)
       const asleep = new Set(this.friends.sleeping().map((f) => f.id));
-      const unseen = added.filter((m) => m.data['connectionId'] !== this.openFeed() && (m.data['poke'] === true || !asleep.has(m.data['connectionId'] as string)));
+      const unseen = added.filter((m) => m.data['connectionId'] !== reading && (m.data['poke'] === true || !asleep.has(m.data['connectionId'] as string)));
       if (unseen.length) this.ring('message');
       if (unseen.length) this.bringWindowsAppToFront();
       for (const m of unseen) {
@@ -445,8 +447,7 @@ export class RealtimeService {
     }
     // Home: run the search, unless every new message is for the feed that is open now
     // (that page shows it at once and marks it read, so it must not turn up in the incoming events)
-    const open = this.openFeed();
-    if (first || added.some((m) => m.data['connectionId'] !== open)) void this.notifications.refresh();
+    if (first || added.some((m) => m.data['connectionId'] !== reading)) void this.notifications.refresh();
   }
 
   /** The ordinary search, then show what it found. */

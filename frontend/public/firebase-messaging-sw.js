@@ -30,7 +30,9 @@ self.addEventListener('push', (event) => {
     (async () => {
       // somebody is looking at the app right now: the page shows it itself (sound, the list, the note for another circle: it hears every circle), no notification
       const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      const looking = windows.filter((client) => client.visibilityState === 'visible' && client.focused);
+      // a window that is in view counts, focused or not: iPhone Safari and the Windows app report `focused` false for the page they show, and a window whose focus is in the address bar or
+      // the developer tools has none either (it would get a notification on top of the conversation it shows). The page decides what it makes of it (a message of the open feed is only written there).
+      const looking = windows.filter((client) => client.visibilityState === 'visible');
       if (looking.length) {
         looking.forEach((client) => client.postMessage({ type: 'push', data }));
         return;

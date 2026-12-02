@@ -14,6 +14,7 @@ import { ApiError } from '../core/api.service';
 import { withSent } from '../core/feed-list';
 import { ChatItem } from '../core/message-lock.service';
 import { usesSideways } from '../core/swipe';
+import { tabVisible } from '../core/in-view';
 import { SafeboxService } from '../core/safebox.service';
 import { FriendAvatar } from '../friend-avatar/friend-avatar';
 import { MediaAudio } from '../media-audio/media-audio';
@@ -251,6 +252,13 @@ export class Chat {
     void this.refresh(false);
   }
 
+  /** The app is back in view with this feed open: what came meanwhile is read now (and marked read). */
+  @HostListener('document:visibilitychange')
+  @HostListener('window:sf-resume')
+  protected seen(): void {
+    if (tabVisible() && this.loaded()) void this.refresh(false);
+  }
+
   private async refresh(first: boolean): Promise<void> {
     try {
       const res = await this.chat.load(this.friendId);
@@ -265,8 +273,10 @@ export class Chat {
       this.blocked.set(null);
       if (first) this.error.set(null);
 
-      if (res.messages.some((m) => !m.mine && !m.read)) {
-        await this.chat.markRead(this.friendId); // I am looking at them now
+      // I am looking at them now: only when the app is in view. A feed that is open in an app that is put away (the push was shown for it) leaves them unread, so the
+      // notification page and Home still show them when the person opens the app; they are read when the app is back in front (`seen`)
+      if (tabVisible() && res.messages.some((m) => !m.mine && !m.read)) {
+        await this.chat.markRead(this.friendId);
         this.messages.update((list) => list.map((m) => ({ ...m, read: true })));
       }
       if (first) {

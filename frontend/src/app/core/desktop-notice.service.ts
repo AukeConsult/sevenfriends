@@ -1,3 +1,4 @@
+import { appInView } from './in-view';
 import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { tr } from './i18n';
@@ -83,7 +84,7 @@ export class DesktopNoticeService {
       return;
     }
     // not while the person is looking at the app: the tab is in view AND its window is in front
-    if (!force && document.visibilityState === 'visible' && document.hasFocus()) {
+    if (!force && appInView()) {
       this.lastResult.set(tr('core.notShownYouWere', 'Not shown: you were looking at the app'));
       return;
     }
