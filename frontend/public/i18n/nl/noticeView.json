@@ -1,13 +1,6 @@
 {
-  "picture": "📷 Foto",
-  "video": "🎬 Video",
-  "voice": "🎤 Spraakbericht",
   "loading": "Openen…",
-  "home": "Home",
   "open": "Openen",
-  "locked": "🔒 Dit bericht was vergrendeld voor een ander apparaat.",
-  "signatureBad": "⚠ Er kon niet worden gecontroleerd wie dit bericht schreef. Vertrouw het niet.",
   "pokeFrom": "Por van {{ name }}",
-  "waitingIn": "{{ count }} wachtend in {{ circle }}",
-  "markRead": "Als gelezen markeren"
+  "waitingIn": "{{ count }} wachtend in {{ circle }}"
 }

@@ -1,13 +1,6 @@
 {
-  "picture": "📷 Billede",
-  "video": "🎬 Video",
-  "voice": "🎤 Talebesked",
   "loading": "Åbner…",
-  "home": "Hjem",
   "open": "Åbn",
-  "locked": "🔒 Denne besked blev låst til en anden enhed.",
-  "signatureBad": "⚠ Det kunne ikke kontrolleres, hvem der har skrevet denne besked. Stol ikke på den.",
   "pokeFrom": "Prik fra {{ name }}",
-  "waitingIn": "{{ count }} venter i {{ circle }}",
-  "markRead": "Markér som læst"
+  "waitingIn": "{{ count }} venter i {{ circle }}"
 }

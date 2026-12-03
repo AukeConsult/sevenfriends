@@ -1,13 +1,6 @@
 {
-  "picture": "📷 Bilde",
-  "video": "🎬 Video",
-  "voice": "🎤 Talemelding",
   "loading": "Åpner…",
-  "home": "Hjem",
   "open": "Åpne",
-  "locked": "🔒 Denne meldingen ble låst for en annen enhet.",
-  "signatureBad": "⚠ Det kunne ikke sjekkes hvem som skrev denne meldingen. Ikke stol på den.",
   "pokeFrom": "Dytt fra {{ name }}",
-  "waitingIn": "{{ count }} venter i {{ circle }}",
-  "markRead": "Merk som lest"
+  "waitingIn": "{{ count }} venter i {{ circle }}"
 }

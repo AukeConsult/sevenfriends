@@ -1,13 +1,6 @@
 {
-  "picture": "📷 사진",
-  "video": "🎬 동영상",
-  "voice": "🎤 음성 메시지",
   "loading": "여는 중…",
-  "home": "홈",
   "open": "열기",
-  "locked": "🔒 이 메시지는 다른 기기용으로 잠겨 있어요.",
-  "signatureBad": "⚠ 이 메시지를 누가 썼는지 확인할 수 없습니다. 믿지 마세요.",
   "pokeFrom": "{{ name }}님의 콕 찌르기",
-  "waitingIn": "{{ circle }}에 {{ count }}개 대기 중",
-  "markRead": "읽음 표시"
+  "waitingIn": "{{ circle }}에 {{ count }}개 대기 중"
 }

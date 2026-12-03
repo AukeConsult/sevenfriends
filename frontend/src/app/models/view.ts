@@ -1,4 +1,3 @@
-import type { ChatItem } from '../core/message-lock.service';
 import { Friend, WaitingMessage, WaitingNotice } from './shared';
 
 // Small types that belong to one page / form.
@@ -51,6 +50,5 @@ export interface WaitingEntry {
   id: string;
   time: string | null;
   message?: WaitingMessage;
-  item?: ChatItem | null;
   notice?: WaitingNotice;
 }

@@ -1,13 +1,6 @@
 {
-  "picture": "📷 Gambar",
-  "video": "🎬 Video",
-  "voice": "🎤 Pesan suara",
   "loading": "Membuka…",
-  "home": "Beranda",
   "open": "Buka",
-  "locked": "🔒 Pesan ini dikunci untuk perangkat lain.",
-  "signatureBad": "⚠ Tidak dapat memeriksa siapa yang menulis pesan ini. Jangan percayai pesan ini.",
   "pokeFrom": "Colekan dari {{ name }}",
-  "waitingIn": "{{ count }} menunggu di {{ circle }}",
-  "markRead": "Tandai dibaca"
+  "waitingIn": "{{ count }} menunggu di {{ circle }}"
 }

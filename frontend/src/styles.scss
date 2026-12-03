@@ -1708,4 +1708,6 @@ button.sf-back { padding: 0; border: 0; background: none; } // a back arrow that
 .sf-home-wait { height: 28.5rem; }
 
 // one notification, shown by itself (notice-view)
-.sf-notice-text { font-size: var(--sf-fs-title); white-space: pre-wrap; overflow-wrap: anywhere; }
+.sf-narrow.sf-notices { min-height: 100dvh; box-sizing: border-box; justify-content: flex-end; } // the notification page: its list sits at the bottom of the screen, where the thumb is
+.sf-notice-list { display: flex; flex-direction: column-reverse; gap: 0.375rem; } // the first row is at the bottom and the next ones go up
+.sf-notice-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: var(--sf-touch); width: 100%; padding: 0.25rem 1rem; border: 1px solid var(--sf-border); border-radius: var(--sf-radius); background: var(--sf-card); color: inherit; text-align: start; text-decoration: none; strong { min-width: 0; } small { flex: none; } } // ONE slim row: who (or what) and when; the whole row is the button that opens it

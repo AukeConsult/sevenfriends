@@ -1,13 +1,6 @@
 {
-  "picture": "📷 Foto",
-  "video": "🎬 Vídeo",
-  "voice": "🎤 Mensagem de voz",
   "loading": "A abrir…",
-  "home": "Início",
   "open": "Abrir",
-  "locked": "🔒 Esta mensagem foi trancada para outro dispositivo.",
-  "signatureBad": "⚠ Não foi possível verificar quem escreveu esta mensagem. Não confie nela.",
   "pokeFrom": "Cutucada de {{ name }}",
-  "waitingIn": "{{ count }} à espera em {{ circle }}",
-  "markRead": "Marcar como lida"
+  "waitingIn": "{{ count }} à espera em {{ circle }}"
 }

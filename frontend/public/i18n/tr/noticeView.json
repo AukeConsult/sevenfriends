@@ -1,13 +1,6 @@
 {
-  "picture": "📷 Fotoğraf",
-  "video": "🎬 Video",
-  "voice": "🎤 Sesli mesaj",
   "loading": "Açılıyor…",
-  "home": "Ana sayfa",
   "open": "Aç",
-  "locked": "🔒 Bu mesaj başka bir cihaz için kilitlenmişti.",
-  "signatureBad": "⚠ Bu mesajı kimin yazdığı doğrulanamadı. Ona güvenmeyin.",
   "pokeFrom": "{{ name }} seni dürttü",
-  "waitingIn": "{{ circle }} içinde {{ count }} bekliyor",
-  "markRead": "Okundu yap"
+  "waitingIn": "{{ circle }} içinde {{ count }} bekliyor"
 }

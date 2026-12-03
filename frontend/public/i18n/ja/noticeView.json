@@ -1,13 +1,6 @@
 {
-  "picture": "📷 写真",
-  "video": "🎬 動画",
-  "voice": "🎤 ボイスメッセージ",
   "loading": "開いています…",
-  "home": "ホーム",
   "open": "開く",
-  "locked": "🔒 このメッセージは別のデバイス用にロックされています。",
-  "signatureBad": "⚠ このメッセージを誰が書いたか確認できませんでした。信用しないでください。",
   "pokeFrom": "{{ name }} からのポーク",
-  "waitingIn": "{{ circle }}に{{ count }}件",
-  "markRead": "既読にする"
+  "waitingIn": "{{ circle }}に{{ count }}件"
 }

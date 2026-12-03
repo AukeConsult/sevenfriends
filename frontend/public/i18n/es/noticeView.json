@@ -1,13 +1,6 @@
 {
-  "picture": "📷 Foto",
-  "video": "🎬 Vídeo",
-  "voice": "🎤 Mensaje de voz",
   "loading": "Abriendo…",
-  "home": "Inicio",
   "open": "Abrir",
-  "locked": "🔒 Este mensaje se bloqueó para otro dispositivo.",
-  "signatureBad": "⚠ No se pudo comprobar quién escribió este mensaje. No confíes en él.",
   "pokeFrom": "Toque de {{ name }}",
-  "waitingIn": "{{ count }} pendientes en {{ circle }}",
-  "markRead": "Marcar como leído"
+  "waitingIn": "{{ count }} pendientes en {{ circle }}"
 }

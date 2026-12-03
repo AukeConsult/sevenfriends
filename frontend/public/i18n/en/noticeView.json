@@ -1,13 +1,6 @@
 {
-  "picture": "📷 Picture",
-  "video": "🎬 Video",
-  "voice": "🎤 Voice message",
   "loading": "Opening…",
-  "home": "Home",
   "open": "Open",
-  "locked": "🔒 This message was locked for another device.",
-  "signatureBad": "⚠ Could not check who wrote this message. Do not trust it.",
   "pokeFrom": "Poke from {{ name }}",
-  "waitingIn": "{{ count }} waiting in {{ circle }}",
-  "markRead": "Mark read"
+  "waitingIn": "{{ count }} waiting in {{ circle }}"
 }

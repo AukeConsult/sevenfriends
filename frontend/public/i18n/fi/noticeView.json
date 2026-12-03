@@ -1,13 +1,6 @@
 {
-  "picture": "📷 Kuva",
-  "video": "🎬 Video",
-  "voice": "🎤 Ääniviesti",
   "loading": "Avataan…",
-  "home": "Etusivu",
   "open": "Avaa",
-  "locked": "🔒 Tämä viesti lukittiin toiselle laitteelle.",
-  "signatureBad": "⚠ Viestin kirjoittajaa ei voitu tarkistaa. Älä luota viestiin.",
   "pokeFrom": "Töm henkilöltä {{ name }}",
-  "waitingIn": "{{ count }} odottaa: {{ circle }}",
-  "markRead": "Merkitse luetuksi"
+  "waitingIn": "{{ count }} odottaa: {{ circle }}"
 }

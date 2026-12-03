@@ -5,8 +5,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, provideTranslocoScope } from '@jsverse/transloco';
 import { AppDatePipe } from '../core/app-date.pipe';
 import { ActiveCircleService, circleLabel } from '../core/active-circle.service';
-import { MessageLockService } from '../core/message-lock.service';
-import { MessagesService } from '../core/messages.service';
 import { NotificationsService } from '../core/notifications.service';
 import { StartupService } from '../core/startup.service';
 import { UiPreferencesService } from '../core/ui-preferences';
@@ -37,8 +35,6 @@ const TOGETHER_MS = 800;
 export class NoticeView {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly lock = inject(MessageLockService);
-  private readonly messages = inject(MessagesService);
   private readonly waiting = inject(WaitingService);
   private readonly startup = inject(StartupService);
   private readonly notifications = inject(NotificationsService);
@@ -51,8 +47,6 @@ export class NoticeView {
   /** null while it is read */
   protected readonly entries = signal<WaitingEntry[] | null>(null);
   protected readonly others = signal<WaitingList['others']>([]);
-  /** the text of a poke that was sent without words (friend-page/poke-frame.ts) */
-  protected readonly pokeMark = '🔔';
   /** the list, once it is drawn (the texts of the page are loaded first) */
   private readonly drawn = viewChild<ElementRef<HTMLElement>>('drawn');
   /** counts the loads: an answer for an earlier one is dropped */
@@ -60,8 +54,14 @@ export class NoticeView {
 
   constructor() {
     // the loading screen (or the cover) goes only when the list is on the screen, so nothing blank is seen in between
+    let scrolled = false;
     effect(() => {
-      if (this.drawn()) noticeShown();
+      if (!this.drawn()) return;
+      noticeShown();
+      if (!scrolled) {
+        scrolled = true;
+        setTimeout(() => window.scrollTo({ top: document.documentElement.scrollHeight })); // the list starts at the bottom: a long one is shown from its first rows
+      }
     });
     effect(() => {
       const params = this.params();
@@ -113,10 +113,9 @@ export class NoticeView {
     const entries: WaitingEntry[] = [
       ...list.messages.map((m): WaitingEntry => {
         const id = `message-${m.message.id}`;
-        // a message that did not change keeps what was opened of it (no "locked" in between)
         const old = before.get(id);
         const same = !!old?.message && JSON.stringify(old.message) === JSON.stringify(m);
-        return same ? old! : { id, time: m.message.time, message: m, item: m.message.enc ? null : { ...m.message, link: null } };
+        return same ? old! : { id, time: m.message.time, message: m };
       }),
       ...list.notices.map((n): WaitingEntry => {
         const old = before.get(n.id);
@@ -134,25 +133,6 @@ export class NoticeView {
     this.startup.release(); // the rest of the app starts behind this page
     if (shown === null) void this.notifications.openHome();
     this.waiting.seen(list.notices.filter((n) => !n.ask).map((n) => n.id));
-
-    // locked messages are opened on this device, one by one, and shown as they are ready
-    for (const entry of entries) {
-      if (!entry.message || entry.item) continue;
-      const item = await this.lock.open(entry.message.friendId, entry.message.message);
-      if (asked !== this.asked) return;
-      this.entries.update((all) => all?.map((e) => (e.id === entry.id ? { ...e, item } : e)) ?? null);
-    }
-  }
-
-  protected async markRead(entry: WaitingEntry): Promise<void> {
-    if (!entry.message) return;
-    try {
-      await this.messages.markRead(entry.message.message.id);
-    } catch {
-      return; // not now: it stays
-    }
-    this.entries.update((all) => all?.filter((e) => e.id !== entry.id) ?? null);
-    if (!this.entries()?.length && !this.others().length) this.leave();
   }
 
   protected open(url: string): void {

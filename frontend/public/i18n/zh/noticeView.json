@@ -1,13 +1,6 @@
 {
-  "picture": "📷 图片",
-  "video": "🎬 视频",
-  "voice": "🎤 语音消息",
   "loading": "正在打开…",
-  "home": "主页",
   "open": "打开",
-  "locked": "🔒 这条消息是为另一台设备加锁的。",
-  "signatureBad": "⚠ 无法确认这条消息是谁写的。请不要相信它。",
   "pokeFrom": "来自 {{ name }} 的戳一下",
-  "waitingIn": "{{ circle }}中有 {{ count }} 条待查看",
-  "markRead": "标为已读"
+  "waitingIn": "{{ circle }}中有 {{ count }} 条待查看"
 }

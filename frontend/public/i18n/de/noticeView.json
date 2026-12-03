@@ -1,13 +1,6 @@
 {
-  "picture": "📷 Bild",
-  "video": "🎬 Video",
-  "voice": "🎤 Sprachnachricht",
   "loading": "Wird geöffnet…",
-  "home": "Start",
   "open": "Öffnen",
-  "locked": "🔒 Diese Nachricht wurde für ein anderes Gerät gesperrt.",
-  "signatureBad": "⚠ Es konnte nicht geprüft werden, wer diese Nachricht geschrieben hat. Vertraue ihr nicht.",
   "pokeFrom": "Anstupser von {{ name }}",
-  "waitingIn": "{{ count }} wartet in {{ circle }}",
-  "markRead": "Als gelesen markieren"
+  "waitingIn": "{{ count }} wartet in {{ circle }}"
 }
